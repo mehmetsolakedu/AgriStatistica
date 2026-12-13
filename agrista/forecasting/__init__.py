@@ -1,5 +1,5 @@
 """
-Agrista Forecasting Module — Zaman Serisi ve Kestirim (Premium Program: Forecasting)
+Agrista Forecasting Module — Zaman Serisi ve Kestirim (Menü: Forecasting)
 
 Hareketli ortalama, üstel yumuşatma, Holt-Winters (additive), mevsimsel
 ayrıştırma ve ARIMA tabanlı kestirim. Tüm gerçeklemeler formül bazlıdır;
@@ -14,10 +14,10 @@ import pandas as pd
 
 def moving_average(series: pd.Series | np.ndarray, window: int = 3,
                    centered: bool = True) -> np.ndarray:
-    """Hareketli ortalama (Premium Program: Transform → Create Time Series).
+    """Hareketli ortalama (Menü: Transform → Create Time Series).
 
     centered=True iken ortalanmış (2x) hareketli ortalama uygulanır;
-    bu, çift pencerelerde Premium Program'ın merkezleme davranışıyla uyumludur.
+    bu, çift pencerelerde standart istatistik yazılımlarının merkezleme davranışıyla uyumludur.
     """
     y = np.asarray(series, dtype=float).flatten()
     if window < 2:
@@ -27,7 +27,7 @@ def moving_average(series: pd.Series | np.ndarray, window: int = 3,
 
     s = pd.Series(y)
     if centered and window % 2 == 0:
-        # Çift pencere: iki aşamalı ortalama (Premium Program 'Centered' seçeneği)
+        # Çift pencere: iki aşamalı ortalama (Standart istatistik 'Centered' seçeneği)
         ma = s.rolling(window, min_periods=window).mean()
         ma = ma.rolling(2, min_periods=2).mean()
     else:
@@ -37,7 +37,7 @@ def moving_average(series: pd.Series | np.ndarray, window: int = 3,
 
 def seasonal_decomposition(series: pd.Series | np.ndarray,
                            period: int, model: str = "additive") -> dict:
-    """Klasik mevsimsel ayrıştırma (Premium Program: Forecasting → Seasonal Decomposition).
+    """Klasik mevsimsel ayrıştırma (Menü: Forecasting → Seasonal Decomposition).
 
     Trend: ortalanmış hareketli ortalama.
     Mevsim bileşeni: trendden arındırılmış serinin dönem ortalamaları
@@ -170,7 +170,7 @@ def holt_winters(series: pd.Series | np.ndarray, period: int,
 
 def arima_forecast(series: pd.Series | np.ndarray, order: tuple = (1, 1, 1),
                    horizon: int = 5) -> dict:
-    """ARIMA(p,d,q) modeliyle kestirim (Premium Program: Forecasting → Create ARIMA).
+    """ARIMA(p,d,q) modeliyle kestirim (Menü: Forecasting → Create ARIMA).
 
     Parametre tahmini statsmodels ARIMA (tam olabilirlik) ile yapılır;
     güven aralıkları model tabanlıdır.

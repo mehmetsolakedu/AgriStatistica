@@ -105,7 +105,7 @@ def _find_significant_pairs(corr_matrix: pd.DataFrame, p_values: pd.DataFrame, a
 
 
 def one_sample_t_test(data: pd.Series | list | np.ndarray, test_value: float = 0.0) -> dict:
-    """Tek örneklem t-testi (Premium Program: Compare Means → One-Sample T Test).
+    """Tek örneklem t-testi (Menü: Compare Means → One-Sample T Test).
     
     Örneklem ortalaması, belirtilen test değerinden anlamlı şekilde
     farklı mı diye sınar.
@@ -142,7 +142,7 @@ def one_sample_t_test(data: pd.Series | list | np.ndarray, test_value: float = 0
 
 def paired_t_test(data1: pd.Series | list, data2: pd.Series | list) -> dict:
     """Eşleştirilmiş (bağımlı) iki örneklem t-testi
-    (Premium Program: Compare Means → Paired-Samples T Test).
+    (Menü: Compare Means → Paired-Samples T Test).
     
     Aynı deneklerin önce/sonra ölçümleri gibi eşleşmiş veriler için.
     """
@@ -693,12 +693,12 @@ def friedman_test(matrix: pd.DataFrame | np.ndarray) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Premium Program parity: Frekans tabloları ve çapraz tablolar (Descriptive Statistics)
+# Genişletilmiş modül: Frekans tabloları ve çapraz tablolar (Descriptive Statistics)
 # ---------------------------------------------------------------------------
 
 
 def frequencies(data: pd.DataFrame, columns: Optional[list] = None) -> dict:
-    """Frekans tablosu (Premium Program: Descriptive Statistics → Frequencies).
+    """Frekans tablosu (Menü: Descriptive Statistics → Frequencies).
     
     Her değer için sayı, yüzde, geçerli yüzde ve kümülatif yüzde üretir.
     columns verilmezse kategorik (object/category) sütunlar kullanılır.
@@ -758,7 +758,7 @@ def crosstabs(
     expected_min_warning: float = 5.0,
 ) -> dict:
     """Çapraz tablo + ki-kare bağımsızlık testi
-    (Premium Program: Descriptive Statistics → Crosstabs).
+    (Menü: Descriptive Statistics → Crosstabs).
     
     Gözlenen/beklenen frekanslar, ki-kare istatistiği, serbestlik derecesi,
     p-değeri, Cramer's V ve phi katsayısı döndürülür.
@@ -774,7 +774,7 @@ def crosstabs(
     if observed.shape[0] < 2 or observed.shape[1] < 2:
         raise ValueError("Her iki değişken de en az 2 kategori içermeli")
     
-    # Premium Program'ın birincil "Pearson Chi-Square" satırıyla uyum için düzeltmesiz
+    # standart istatistik yazılımlarının birincil "Pearson Chi-Square" satırıyla uyum için düzeltmesiz
     chi2, p_value, dof, expected = stats.chi2_contingency(observed, correction=False)
     expected_df = pd.DataFrame(expected, index=observed.index, columns=observed.columns)
     
@@ -800,13 +800,13 @@ def crosstabs(
 
 
 # ---------------------------------------------------------------------------
-# Premium Program parity: ROC eğrisi, Bootstrapping, Loglinear modeller
+# Genişletilmiş modül: ROC eğrisi, Bootstrapping, Loglinear modeller
 # ---------------------------------------------------------------------------
 
 
 def roc_curve(actual: pd.Series | np.ndarray,
               predicted: pd.Series | np.ndarray) -> dict:
-    """ROC eğrisi ve AUC (Premium Program: Analyze → ROC Curve).
+    """ROC eğrisi ve AUC (Menü: Analyze → ROC Curve).
     
     actual: 0/1 gerçek sınıf; predicted: sürekli skor/olasılık.
     AUC trapez yöntemiyle, Youden J ile optimum eşik bulunur.
@@ -877,7 +877,7 @@ def bootstrap_statistic(
     ci: float = 0.95,
     seed: Optional[int] = None,
 ) -> dict:
-    """Bootstrap güven aralığı (Premium Program: Analyze → Bootstrapping).
+    """Bootstrap güven aralığı (Menü: Analyze → Bootstrapping).
     
     statistic: tek diziden skaler üreten fonksiyon (varsayılan: ortalama).
     Yüzdelik (percentile) yöntemiyle GA hesaplanır.
@@ -916,7 +916,7 @@ def bootstrap_statistic(
 
 
 def loglinear_analysis(data: pd.DataFrame, row_col: str, col_col: str) -> dict:
-    """Log-lineer model (Premium Program: Analyze → Loglinear).
+    """Log-lineer model (Menü: Analyze → Loglinear).
     
     Çapraz tablo hücre sayılarına Poisson GLM uydurulur:
     bağımsızlık modeli (satır + sütun) doymuş modelle (satır × sütun)
@@ -961,7 +961,7 @@ def loglinear_analysis(data: pd.DataFrame, row_col: str, col_col: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Premium Program parity: Multinomial/Ordinal Lojistik, Discriminant, Correspondence
+# Genişletilmiş modül: Multinomial/Ordinal Lojistik, Discriminant, Correspondence
 # ---------------------------------------------------------------------------
 
 
@@ -986,7 +986,7 @@ def multinomial_logistic_regression(
     dependent_col: str,
     predictors: list[str],
 ) -> dict:
-    """Multinomial lojistik regresyon (Premium Program: Analyze → Regression →
+    """Multinomial lojistik regresyon (Menü: Analyze → Regression →
     Multinomial Logistic Regression).
 
     İkiden fazla kategorili (sırasız) yanıt değişkeni için. Referans
@@ -1062,9 +1062,9 @@ def ordinal_logistic_regression(
     predictors: list[str],
 ) -> dict:
     """Ordinal (sıralı) lojistik regresyon — kümülatif logit
-    (Premium Program: Analyze → Regression → Ordinal / PLUM).
+    (Menü: Analyze → Regression → Ordinal / PLUM).
 
-    Model: logit(P(Y ≤ j)) = eşik_j − β'x. Premium Program PLUM işaret uzlaşımıyla
+    Model: logit(P(Y ≤ j)) = eşik_j − β'x. Standart istatistik PLUM işaret uzlaşımıyla
     uyumlu olarak katsayılar, eşikler, odds oranları ve olabilirlik
     oranı testi döndürülür.
     """
@@ -1131,11 +1131,11 @@ def discriminant_analysis(
     predictors: list[str],
 ) -> dict:
     """Doğrusal ayrımsama analizi — Fisher LDA
-    (Premium Program: Analyze → Classify → Discriminant Analysis).
+    (Menü: Analyze → Classify → Discriminant Analysis).
 
     Wilks lambda + Bartlett ki-kare yaklaşıklığı, kanonik korelasyonlar,
     grup sentroidleri, sınıflandırma matrisi ve genel doğruluk döndürülür.
-    Önsel olasılıklar grup oranlarından alınır (Premium Program varsayılanı).
+    Önsel olasılıklar grup oranlarından alınır (Standart istatistik varsayılanı).
     """
     predictors = list(predictors)
     _check_columns(data, [group_col] + predictors)
@@ -1260,7 +1260,7 @@ def correspondence_analysis(
     n_dims: int = 2,
 ) -> dict:
     """Uyuşum (Correspondence) analizi
-    (Premium Program: Analyze → Dimension Reduction → Correspondence Analysis).
+    (Menü: Analyze → Dimension Reduction → Correspondence Analysis).
 
     Çapraz tablonun standartlaştırılmış artıklarının SVD ayrışımıyla
     satır/sütun ana koordinatları, asal eylemsizlikler (özdeğerler),
@@ -1362,13 +1362,13 @@ def correspondence_analysis(
 
 
 # ---------------------------------------------------------------------------
-# Premium Program parity: kalan Nonparametric Tests + Partial Correlation
+# Genişletilmiş modül: kalan Nonparametric Tests + Partial Correlation
 # ---------------------------------------------------------------------------
 
 
 def binomial_test(data: pd.Series | np.ndarray, test_proportion: float = 0.5,
                   success_value=None) -> dict:
-    """Binom testi (Premium Program: Nonparametric Tests → Binomial).
+    """Binom testi (Menü: Nonparametric Tests → Binomial).
 
     Dikotom bir değişkenin gözlenen oranını test oranıyla karşılaştırır.
     success_value verilmezse en sık görülen değer 'başarı' kabul edilir.
@@ -1403,7 +1403,7 @@ def binomial_test(data: pd.Series | np.ndarray, test_proportion: float = 0.5,
 
 
 def runs_test(data: pd.Series | np.ndarray, cut_point: Optional[float] = None) -> dict:
-    """Koşu (runs) testi (Premium Program: Nonparametric Tests → Runs).
+    """Koşu (runs) testi (Menü: Nonparametric Tests → Runs).
 
     Dizinin kesim noktasına göre üstünde/altında olma sırasının
     rastgeleliğini sınar.
@@ -1447,10 +1447,10 @@ def runs_test(data: pd.Series | np.ndarray, cut_point: Optional[float] = None) -
 def kolmogorov_smirnov_one_sample(data: pd.Series | np.ndarray,
                                   mean: Optional[float] = None,
                                   std: Optional[float] = None) -> dict:
-    """Tek örneklem Kolmogorov-Smirnov testi (Premium Program Legacy: 1-Sample K-S).
+    """Tek örneklem Kolmogorov-Smirnov testi (Klasik menü: 1-Sample K-S).
 
     Verinin normal dağılıma uygunluğunu sınar; parametreler verilmezse
-    örneklem ortalaması/ss kullanılır (Premium Program davranışı).
+    örneklem ortalaması/ss kullanılır (Standart istatistik davranışı).
     """
     arr = np.asarray(data, dtype=float).flatten()
     arr = arr[np.isfinite(arr)]
@@ -1476,7 +1476,7 @@ def kolmogorov_smirnov_one_sample(data: pd.Series | np.ndarray,
 
 
 def cochran_q_test(matrix: pd.DataFrame | np.ndarray) -> dict:
-    """Cochran Q testi (Premium Program: Nonparametric → K Related Samples, dikotom veri).
+    """Cochran Q testi (Menü: Nonparametric → K Related Samples, dikotom veri).
 
     İlişkili k örneklemin dikotom (0/1) yanıtlarında farkı sınar.
     Satırlar = denekler, sütunlar = koşullar.
@@ -1514,7 +1514,7 @@ def cochran_q_test(matrix: pd.DataFrame | np.ndarray) -> dict:
 
 def partial_correlation(data: pd.DataFrame, x_col: str, y_col: str,
                         control_cols: list, method: str = "pearson") -> dict:
-    """Kısmi korelasyon (Premium Program: Correlate → Partial).
+    """Kısmi korelasyon (Menü: Correlate → Partial).
 
     Kontrol değişkenlerinin etkisi arındırıldıktan sonra x-y ilişkisi.
     Artık regresyonu yöntemiyle hesaplanır.
@@ -1553,7 +1553,7 @@ def partial_correlation(data: pd.DataFrame, x_col: str, y_col: str,
 
 
 # ---------------------------------------------------------------------------
-# Premium Program parity wave 4: Tablolar, Sınıflandırma, Boyut İndirgeme,
+# Genişletilmiş istatistiksel wave 4: Tablolar, Sınıflandırma, Boyut İndirgeme,
 # Çoklu Yanıt, Mesafeler, Ortalama Raporları
 # ---------------------------------------------------------------------------
 
@@ -1565,7 +1565,7 @@ def custom_tables(
     values: Optional[str] = None,
     statistics: Optional[list[str]] = None,
 ) -> dict:
-    """Özel tablolar (Premium Program: Analyze → Tables → Custom Tables).
+    """Özel tablolar (Menü: Analyze → Tables → Custom Tables).
 
     Satır/sütun kategorik değişkenlerine göre sayısal özet değişkeninin
     seçilen istatistiklerini içeren çok indeksli tablo üretir.
@@ -1612,7 +1612,7 @@ def means_report(
     response_col: str,
     group_cols: list[str],
 ) -> dict:
-    """Ortalama raporu (Premium Program: Analyze → Compare Means → Means).
+    """Ortalama raporu (Menü: Analyze → Compare Means → Means).
 
     Katmanlı grup değişkenlerine göre ortalama/standart sapma/vaka sayısı
     tablosu; genel toplam satırı dahildir.
@@ -1653,7 +1653,7 @@ def case_summaries(
     columns: Optional[list[str]] = None,
     n_cases: int = 100,
 ) -> dict:
-    """Vaka özetleri (Premium Program: Analyze → Reports → Case Summaries)."""
+    """Vaka özetleri (Menü: Analyze → Reports → Case Summaries)."""
     if n_cases < 1:
         raise ValueError("n_cases en az 1 olmalı")
     cols = list(columns) if columns else list(data.columns)
@@ -1674,7 +1674,7 @@ def ratio_statistics(
     denominator_col: str,
     group_col: Optional[str] = None,
 ) -> dict:
-    """Oran istatistikleri (Premium Program: Analyze → Descriptive Statistics → Ratios).
+    """Oran istatistikleri (Menü: Analyze → Descriptive Statistics → Ratios).
 
     Oranların ortalaması, medyanı, değişim katsayısı (COV), ortalama
     mutlak sapma (AAD) ve fiyat ilişkili diferansiyel (PRD) raporlanır.
@@ -1726,7 +1726,7 @@ def distance_matrix(
     measure: str = "euclidean",
     between: str = "cases",
 ) -> dict:
-    """Mesafe matrisi (Premium Program: Analyze → Correlate → Distances).
+    """Mesafe matrisi (Menü: Analyze → Correlate → Distances).
 
     Ölçütler: euclidean, manhattan, cosine, correlation.
     between='cases' vakalar arası, 'variables' değişkenler arası mesafe.
@@ -1778,7 +1778,7 @@ def nearest_neighbor_analysis(
     predictors: list[str],
     k: int = 3,
 ) -> dict:
-    """En yakın komşu sınıflandırması (Premium Program: Analyze → Classify →
+    """En yakın komşu sınıflandırması (Menü: Analyze → Classify →
     Nearest Neighbor).
 
     Standartlaştırılmış değişkenlerle k-NN; vakalar kendisi hariç
@@ -1840,7 +1840,7 @@ def multidimensional_scaling(
     distances: pd.DataFrame | np.ndarray,
     n_dims: int = 2,
 ) -> dict:
-    """Klasik (metrik) çok boyutlu ölçekleme (Premium Program: Analyze →
+    """Klasik (metrik) çok boyutlu ölçekleme (Menü: Analyze →
     Dimension Reduction → Multidimensional Scaling / ALSCAL başlangıcı).
 
     Çift merkezleme + özayrışım ile koordinatlar; uyum kalitesi
@@ -1899,7 +1899,7 @@ def multiple_response_frequencies(
     counted_value,
     labels: Optional[dict] = None,
 ) -> dict:
-    """Çoklu yanıt frekansları (Premium Program: Analyze → Multiple Response →
+    """Çoklu yanıt frekansları (Menü: Analyze → Multiple Response →
     Frequencies). Dikotomi grubundaki her kategori için vaka sayısı,
     vakaların yüzdesi ve yanıtların yüzdesi raporlanır.
     """
@@ -1940,7 +1940,7 @@ def weight_estimation(
     y: pd.Series | np.ndarray,
     powers: Optional[list[float]] = None,
 ) -> dict:
-    """Ağırlık kestirimi (Premium Program: Analyze → Regression → Weight Estimation).
+    """Ağırlık kestirimi (Menü: Analyze → Regression → Weight Estimation).
 
     Varyans sabitsizliğinde w = 1/x^p ağırlık adaylarıyla WLS uydurulur;
     en yüksek R² veren kuvvet seçilir.
@@ -1988,7 +1988,7 @@ def two_stage_least_squares(
     instruments: list[str],
     exogenous_cols: Optional[list[str]] = None,
 ) -> dict:
-    """İki aşamalı en küçük kareler — 2SLS (Premium Program: Analyze → Regression →
+    """İki aşamalı en küçük kareler — 2SLS (Menü: Analyze → Regression →
     2SLS). İçsel değişkenler araç değişkenlerle tahmin edilir."""
     from statsmodels.sandbox.regression.gmm import IV2SLS
 
@@ -2036,11 +2036,11 @@ def twostep_cluster(
     max_clusters: int = 8,
     seed: Optional[int] = None,
 ) -> dict:
-    """İki aşamalı kümeleme (Premium Program: Analyze → Classify → TwoStep Cluster).
+    """İki aşamalı kümeleme (Menü: Analyze → Classify → TwoStep Cluster).
 
     Standartlaştırılmış değişkenler üzerinde k=1..max_clusters için
     k-ortalamalar çalıştırılır; BIC ölçütünü küçülten küme sayısı
-    otomatik seçilir (Premium Program'ın otomatik seçim davranışının karşılığı).
+    otomatik seçilir (standart istatistik yazılımlarının otomatik seçim davranışının karşılığı).
     """
     from scipy.cluster.vq import kmeans2
 
@@ -2130,7 +2130,7 @@ def glm_univariate(data: pd.DataFrame, response: str,
                    alpha: float = 0.05) -> dict:
     """Genel Doğrusal Model — tek değişkenli (faktöriyel + kovaryeteli).
 
-    Premium Program GLM Univariate denkliği: Tip I/II/III kareler toplamı,
+    Standart istatistik GLM Univariate denkliği: Tip I/II/III kareler toplamı,
     kısmi eta-kare efekt büyüklükleri ve tek faktörde post-hoc.
     """
     import statsmodels.formula.api as smf
@@ -2278,7 +2278,7 @@ def gee_model(data: pd.DataFrame, response: str, covariates: list,
               time_col: Optional[str] = None) -> dict:
     """Genelleştirilmiş Tahmin Denklemleri (GEE) — marjinal model.
 
-    Premium Program GEE denkliği: kümelenmiş/korelasyonlu veri için
+    Standart istatistik GEE denkliği: kümelenmiş/korelasyonlu veri için
     population-averaged katsayılar, robust (sandwich) standart hatalar,
     çalışma korelasyon yapısı ve QIC.
     """

@@ -1,4 +1,4 @@
-"""Premium Program ileri modül testleri — Forecasting, Survival, Quality Control,
+"""Standart istatistik ileri modül testleri — Forecasting, Survival, Quality Control,
 Factor Analysis, ROC, Bootstrap, Loglinear."""
 
 import numpy as np

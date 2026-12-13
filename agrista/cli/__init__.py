@@ -470,7 +470,7 @@ def dea(girdi_csv: str, cikti_csv: str, model: str):
 @click.argument("filepath")
 @click.option("--kolonlar", default=None, help="Virgülle ayrılmış sütun adları (varsayılan: tüm kategorikler)")
 def frequencies(filepath: str, kolonlar: str):
-    """Frekans tabloları üret (Premium Program: Frequencies)."""
+    """Frekans tabloları üret (Menü: Frequencies)."""
     try:
         from agrista.analysis import frequencies as freq_calc
         
@@ -486,7 +486,7 @@ def frequencies(filepath: str, kolonlar: str):
 @click.option("--satir", required=True, help="Satır değişkeni")
 @click.option("--sutun", required=True, help="Sütun değişkeni")
 def crosstabs(filepath: str, satir: str, sutun: str):
-    """Çapraz tablo + ki-kare bağımsızlık testi (Premium Program: Crosstabs)."""
+    """Çapraz tablo + ki-kare bağımsızlık testi (Menü: Crosstabs)."""
     try:
         from agrista.analysis import crosstabs as crosstab_calc
         
@@ -501,7 +501,7 @@ def crosstabs(filepath: str, satir: str, sutun: str):
 @click.option("--kolon", required=True, help="Test edilecek sayısal sütun")
 @click.option("--deger", required=True, type=float, help="Karşılaştırılacak değer")
 def onesample(filepath: str, kolon: str, deger: float):
-    """Tek örneklem t-testi (Premium Program: One-Sample T Test)."""
+    """Tek örneklem t-testi (Menü: One-Sample T Test)."""
     try:
         from agrista.analysis import one_sample_t_test
         
@@ -519,7 +519,7 @@ def onesample(filepath: str, kolon: str, deger: float):
 @click.option("--once", required=True, help="Önce ölçümü sütunu")
 @click.option("--sonra", required=True, help="Sonra ölçümü sütunu")
 def paired(filepath: str, once: str, sonra: str):
-    """Eşleştirilmiş t-testi (Premium Program: Paired-Samples T Test)."""
+    """Eşleştirilmiş t-testi (Menü: Paired-Samples T Test)."""
     try:
         from agrista.analysis import paired_t_test
         
@@ -539,7 +539,7 @@ def paired(filepath: str, once: str, sonra: str):
 @click.option("--degiskenler", required=True,
               help="Virgülle ayrılmış sayısal açıklayıcı değişkenler")
 def multinom(filepath: str, yanit: str, degiskenler: str):
-    """Multinomial lojistik regresyon (Premium Program: Multinomial Logistic Regression)."""
+    """Multinomial lojistik regresyon (Menü: Multinomial Logistic Regression)."""
     try:
         from agrista.analysis import multinomial_logistic_regression
         
@@ -557,7 +557,7 @@ def multinom(filepath: str, yanit: str, degiskenler: str):
 @click.option("--degiskenler", required=True,
               help="Virgülle ayrılmış sayısal açıklayıcı değişkenler")
 def ordlogit(filepath: str, yanit: str, degiskenler: str):
-    """Ordinal lojistik regresyon (Premium Program: Ordinal Regression / PLUM)."""
+    """Ordinal lojistik regresyon (Menü: Ordinal Regression / PLUM)."""
     try:
         from agrista.analysis import ordinal_logistic_regression
         
@@ -654,7 +654,7 @@ def glmm(filepath: str, yanit: str, sabitler: str, grup: str,
 @click.option("--degiskenler", required=True,
               help="Virgülle ayrılmış sayısal açıklayıcı değişkenler")
 def discriminant(filepath: str, grup: str, degiskenler: str):
-    """Ayrımsama analizi (Premium Program: Classify → Discriminant)."""
+    """Ayrımsama analizi (Menü: Classify → Discriminant)."""
     try:
         from agrista.analysis import discriminant_analysis
         
@@ -671,7 +671,7 @@ def discriminant(filepath: str, grup: str, degiskenler: str):
 @click.option("--sutun", required=True, help="Sütun değişkeni")
 @click.option("--boyut", default=2, type=int, help="Boyut sayısı")
 def correspondence(filepath: str, satir: str, sutun: str, boyut: int):
-    """Uyuşum analizi (Premium Program: Dimension Reduction → Correspondence)."""
+    """Uyuşum analizi (Menü: Dimension Reduction → Correspondence)."""
     try:
         from agrista.analysis import correspondence_analysis
         
@@ -696,7 +696,7 @@ def correspondence(filepath: str, satir: str, sutun: str, boyut: int):
               help="count,mean,median,std,sum,percent")
 def ctable(filepath: str, satirlar: str, sutunlar: str, deger: str,
            istatistikler: str):
-    """Özel tablolar (Premium Program: Tables → Custom Tables)."""
+    """Özel tablolar (Menü: Tables → Custom Tables)."""
     try:
         from agrista.analysis import custom_tables
         
@@ -720,7 +720,7 @@ def ctable(filepath: str, satirlar: str, sutunlar: str, deger: str,
 @click.option("--yanit", required=True, help="Sayısal yanıt sütunu")
 @click.option("--gruplar", required=True, help="Grup sütunları (virgülle)")
 def means(filepath: str, yanit: str, gruplar: str):
-    """Ortalama raporu (Premium Program: Compare Means → Means)."""
+    """Ortalama raporu (Menü: Compare Means → Means)."""
     try:
         from agrista.analysis import means_report
         
@@ -745,7 +745,7 @@ def means(filepath: str, yanit: str, gruplar: str):
 @click.option("--payda", "payda_col", required=True, help="Payda sütunu")
 @click.option("--grup", default=None, help="İsteğe bağlı grup sütunu (PRD için)")
 def ratios(filepath: str, pay_col: str, payda_col: str, grup: str):
-    """Oran istatistikleri (Premium Program: Descriptive Statistics → Ratios)."""
+    """Oran istatistikleri (Menü: Descriptive Statistics → Ratios)."""
     try:
         from agrista.analysis import ratio_statistics
         
@@ -770,7 +770,7 @@ def ratios(filepath: str, pay_col: str, payda_col: str, grup: str):
 @click.option("--degiskenler", required=True, help="Sayısal değişkenler (virgülle)")
 @click.option("--k", default=3, type=int, help="Komşu sayısı")
 def knn(filepath: str, grup: str, degiskenler: str, k: int):
-    """En yakın komşu sınıflandırması (Premium Program: Classify → Nearest Neighbor)."""
+    """En yakın komşu sınıflandırması (Menü: Classify → Nearest Neighbor)."""
     try:
         from agrista.analysis import nearest_neighbor_analysis
         
@@ -795,7 +795,7 @@ def knn(filepath: str, grup: str, degiskenler: str, k: int):
               type=click.Choice(["euclidean", "manhattan", "cosine"]),
               help="Mesafe ölçütü")
 def mds(filepath: str, kolonlar: str, boyut: int, olcut: str):
-    """Çok boyutlu ölçekleme (Premium Program: Dimension Reduction → MDS)."""
+    """Çok boyutlu ölçekleme (Menü: Dimension Reduction → MDS)."""
     try:
         from agrista.analysis import distance_matrix, multidimensional_scaling
         
@@ -822,7 +822,7 @@ def mds(filepath: str, kolonlar: str, boyut: int, olcut: str):
 @click.option("--arasinda", default="cases",
               type=click.Choice(["cases", "variables"]), help="Mesafe türü")
 def distances(filepath: str, kolonlar: str, olcut: str, arasinda: str):
-    """Mesafe matrisi (Premium Program: Correlate → Distances)."""
+    """Mesafe matrisi (Menü: Correlate → Distances)."""
     try:
         from agrista.analysis import distance_matrix
         
@@ -845,7 +845,7 @@ def distances(filepath: str, kolonlar: str, olcut: str, arasinda: str):
 @click.option("--kolonlar", required=True, help="Dikotomi sütunları (virgülle)")
 @click.option("--deger", required=True, help="Sayılan değer (örn: 1)")
 def multresp(filepath: str, kolonlar: str, deger: str):
-    """Çoklu yanıt frekansları (Premium Program: Multiple Response)."""
+    """Çoklu yanıt frekansları (Menü: Multiple Response)."""
     try:
         from agrista.analysis import multiple_response_frequencies
         
@@ -871,7 +871,7 @@ def multresp(filepath: str, kolonlar: str, deger: str):
 @click.option("--olay", required=True, help="Olay sütunu (1=olay, 0=sansür)")
 @click.option("--aralik", default=1.0, type=float, help="Aralık genişliği")
 def lifetable(filepath: str, zaman: str, olay: str, aralik: float):
-    """Yaşam tabloları (Premium Program: Survival → Life Tables)."""
+    """Yaşam tabloları (Menü: Survival → Life Tables)."""
     try:
         from agrista.survival import life_tables
         
@@ -898,7 +898,7 @@ def lifetable(filepath: str, zaman: str, olay: str, aralik: float):
 @click.option("--olay", required=True, help="Olay sütunu (1=olay, 0=sansür)")
 @click.option("--degiskenler", required=True, help="Ortak değişkenler (virgülle)")
 def cox(filepath: str, zaman: str, olay: str, degiskenler: str):
-    """Cox orantılı tehlike regresyonu (Premium Program: Survival → Cox Regression)."""
+    """Cox orantılı tehlike regresyonu (Menü: Survival → Cox Regression)."""
     try:
         from agrista.survival import cox_regression
         
@@ -928,7 +928,7 @@ def cox(filepath: str, zaman: str, olay: str, degiskenler: str):
 @click.option("--tutar", required=True, help="İşlem tutarı sütunu")
 @click.option("--dilim", default=5, type=int, help="Kantil sayısı")
 def rfm(filepath: str, musteri: str, tarih: str, tutar: str, dilim: int):
-    """RFM analizi (Premium Program: Direct Marketing → RFM Analysis)."""
+    """RFM analizi (Menü: Direct Marketing → RFM Analysis)."""
     try:
         from agrista.marketing import rfm_analysis
         
@@ -953,7 +953,7 @@ def rfm(filepath: str, musteri: str, tarih: str, tutar: str, dilim: int):
 @click.option("--uygulama-boyut", required=True, type=int)
 def mailing(kontrol_yanit: int, kontrol_boyut: int,
             uygulama_yanit: int, uygulama_boyut: int):
-    """Kampanya testi (Premium Program: Direct Marketing → Control vs Package)."""
+    """Kampanya testi (Menü: Direct Marketing → Control vs Package)."""
     try:
         from agrista.marketing import mailing_test
         
@@ -976,7 +976,7 @@ def mailing(kontrol_yanit: int, kontrol_boyut: int,
 @click.option("--yanit", required=True, help="İkili yanıt sütunu")
 @click.option("--degiskenler", required=True, help="Kategorik değişkenler (virgülle)")
 def prospect(filepath: str, yanit: str, degiskenler: str):
-    """Aday profilleri (Premium Program: Direct Marketing → Prospect Profiles)."""
+    """Aday profilleri (Menü: Direct Marketing → Prospect Profiles)."""
     try:
         from agrista.marketing import prospect_profiles
         
@@ -1002,7 +1002,7 @@ def prospect(filepath: str, yanit: str, degiskenler: str):
 @click.option("--kolonlar", default=None, help="Sayısal sütunlar (varsayılan: tümü)")
 @click.option("--maks-kume", default=8, type=int, help="Denenecek en çok küme sayısı")
 def twostep(filepath: str, kolonlar: str, maks_kume: int):
-    """İki aşamalı kümeleme (Premium Program: Classify → TwoStep Cluster)."""
+    """İki aşamalı kümeleme (Menü: Classify → TwoStep Cluster)."""
     try:
         from agrista.analysis import twostep_cluster
         
@@ -1362,7 +1362,7 @@ def _print_banner():
 
 
 def _build_menu_structure():
-    """Premium Program menü hiyerarşisiyle birebir uyumlu kategori → işlem ağacı."""
+    """Standart istatistik menü hiyerarşisiyle birebir uyumlu kategori → işlem ağacı."""
     return [
         ("📁 Dosya", [
             ("Veri dosyası bilgisi", _menu_info),
@@ -2537,7 +2537,7 @@ def _menu_autoeda():
 
 
 def run_interactive_menu():
-    """Etkileşimli arayüz döngüsü (Premium Program tarzı kategori → işlem)."""
+    """Etkileşimli arayüz döngüsü (Standart istatistik tarzı kategori → işlem)."""
     structure = _build_menu_structure()
     _print_banner()
     while True:
@@ -2577,7 +2577,7 @@ def run_interactive_menu():
                 click.echo(f"   ⚠️ {e}")
             except Exception as e:
                 click.echo(f"   ❌ Hata: {e}")
-            # Premium Program davranışı: sonuç gösterildi, ana menü açık kalır
+            # Standart istatistik davranışı: sonuç gösterildi, ana menü açık kalır
             break
     click.echo("\n👋 Görüşürüz!")
 

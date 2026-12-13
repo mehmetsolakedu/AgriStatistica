@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agrista"
-version = "1.1.1"
-description = "Tarımsal İstatistik Yazılımı — Agricultural Statistical Analysis Toolkit"
+version = "1.2.0"
+description = "Reproducible offline desktop, CLI, and Python statistical toolkit for agricultural sciences"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [
-    {name = "Agrista Team"}
+    {name = "Mehmet Solak", email = "mehmetsolak@siirt.edu.tr"}
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -18,6 +18,9 @@ classifiers = [
     "Intended Audience :: Agriculture",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Agriculture",
 ]
 
@@ -32,6 +35,12 @@ dependencies = [
     "plotly>=5.18",
     "openpyxl>=3.1.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/mehmetsolakedu/AgriStatistica"
+Repository = "https://github.com/mehmetsolakedu/AgriStatistica"
+Issues = "https://github.com/mehmetsolakedu/AgriStatistica/issues"
+Changelog = "https://github.com/mehmetsolakedu/AgriStatistica/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 viz = [

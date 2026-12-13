@@ -1,5 +1,5 @@
 """
-Agrista Transform Module — Veri Dönüşümü (Premium Program: Transform menüsü)
+Agrista Transform Module — Veri Dönüşümü (Menü: Transform menüsü)
 
 Compute Variable, Recode, Binning, Rank Cases, Count Values ve
 Replace Missing Values işlemlerinin tamamı yeni DataFrame döndürür;
@@ -14,7 +14,7 @@ from typing import Optional
 
 
 def compute(data: pd.DataFrame, new_column: str, expression: str) -> pd.DataFrame:
-    """Yeni değişken hesapla (Premium Program: Transform → Compute Variable).
+    """Yeni değişken hesapla (Menü: Transform → Compute Variable).
 
     expression: sütun adları ve aritmetik işleçlerle pandas.eval ifadesi.
     Örnek: "sulama * 0.001 + gubre * 0.005"
@@ -44,10 +44,10 @@ def recode(
     new_column: Optional[str] = None,
     default=np.nan,
 ) -> pd.DataFrame:
-    """Değişkeni yeniden kodla (Premium Program: Transform → Recode into Different Variables).
+    """Değişkeni yeniden kodla (Menü: Transform → Recode into Different Variables).
 
     mapping: {eski_değer: yeni_değer} sözlüğü.
-    default: eşleşmeyen değerlere atanır (Premium Program 'ELSE' karşılığı);
+    default: eşleşmeyen değerlere atanır (Standart istatistik 'ELSE' karşılığı);
     varsayılan NaN'dır.
     """
     if column not in data.columns:
@@ -70,7 +70,7 @@ def bin_variable(
     new_column: Optional[str] = None,
     labels: Optional[list] = None,
 ) -> pd.DataFrame:
-    """Değişkeni kategorilere böl (Premium Program: Visual/Optimal Binning).
+    """Değişkeni kategorilere böl (Menü: Visual/Optimal Binning).
 
     method: 'equal_width' (eşit aralık, pd.cut) veya
             'equal_freq' (eşit frekans, pd.qcut)
@@ -103,9 +103,9 @@ def rank_cases(
     ascending: bool = True,
     method: str = "average",
 ) -> pd.DataFrame:
-    """Vakaları sırala (Premium Program: Transform → Rank Cases).
+    """Vakaları sırala (Menü: Transform → Rank Cases).
 
-    method: 'average' (Premium Program varsayılanı), 'min', 'max', 'first', 'dense'.
+    method: 'average' (Standart istatistik varsayılanı), 'min', 'max', 'first', 'dense'.
     """
     if column not in data.columns:
         raise ValueError(f"'{column}' sütunu bulunamadı")
@@ -118,7 +118,7 @@ def rank_cases(
 
 def count_values(data: pd.DataFrame, columns: list, value, new_column: str) -> pd.DataFrame:
     """Belirli bir değerin kaç değişkende görüldüğünü say
-    (Premium Program: Transform → Count Values)."""
+    (Menü: Transform → Count Values)."""
     missing = [c for c in columns if c not in data.columns]
     if missing:
         raise ValueError(f"Sütunlar bulunamadı: {missing}")
@@ -135,7 +135,7 @@ def replace_missing(
     columns: Optional[list] = None,
     method: str = "mean",
 ) -> tuple:
-    """Eksik değerleri tamamla (Premium Program: Transform → Replace Missing Values).
+    """Eksik değerleri tamamla (Menü: Transform → Replace Missing Values).
 
     method: 'mean', 'median', 'ffill' (bir önceki değer),
             'interpolate' (doğrusal enterpolasyon)
@@ -185,7 +185,7 @@ def create_time_series(
     window: int = 3,
     new_column: Optional[str] = None,
 ) -> pd.DataFrame:
-    """Zaman serisi değişkeni oluştur (Premium Program: Transform → Create Time Series).
+    """Zaman serisi değişkeni oluştur (Menü: Transform → Create Time Series).
 
     function: 'lag' (gecikme), 'difference' (fark), 'moving_average'
     (hareketli ortalama), 'seasonal_difference' (mevsimsel fark).
@@ -226,7 +226,7 @@ def random_numbers(
     seed: Optional[int] = None,
     **params,
 ) -> pd.DataFrame:
-    """Rastgele sayı üret (Premium Program: Transform → Random Number Generators).
+    """Rastgele sayı üret (Menü: Transform → Random Number Generators).
 
     distribution: 'normal' (mean, std), 'uniform' (low, high),
     'binomial' (n_trials, p), 'poisson' (lam), 'exponential' (scale).
@@ -262,7 +262,7 @@ def automatic_recode(
     column: str,
     new_column: Optional[str] = None,
 ) -> pd.DataFrame:
-    """Otomatik yeniden kodlama (Premium Program: Transform → Automatic Recode).
+    """Otomatik yeniden kodlama (Menü: Transform → Automatic Recode).
 
     Kategori değerlerini sıralı 1..k tamsayılarına kodlar; eşleme
     tablonun attrs'ında saklanır.

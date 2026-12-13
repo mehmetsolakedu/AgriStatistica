@@ -1,0 +1,195 @@
+{
+  "agrista_version": "1.2.0",
+  "case_study_1_yates_split_plot": {
+    "dataset": "Yates (1935) Rothamsted Oats (n=72, 6 blocks x 3 varieties x 4 N rates)",
+    "assumption_guardrail": {
+      "status": "OK",
+      "all_passed": true,
+      "normality": {
+        "test": "Shapiro-Wilk",
+        "n": 72,
+        "statistic": 0.977624002204023,
+        "p_value": 0.22749779854358004,
+        "passed": true
+      },
+      "homogeneity": {
+        "test": "Levene",
+        "statistic": 0.4249696247326285,
+        "p_value": 0.6554891406031251,
+        "passed": true
+      },
+      "recommendation": "Parametric assumptions (normality and homoscedasticity) are satisfied."
+    },
+    "anova_table": {
+      "block": {
+        "ss": 15875.277777777783,
+        "df": 5,
+        "ms": 3175.0555555555566,
+        "f_statistic": 5.280050258916579,
+        "p_value": 0.012440423851830664,
+        "significant_at_005": true
+      },
+      "main_plot": {
+        "ss": 1786.3611111111125,
+        "df": 2,
+        "ms": 893.1805555555562,
+        "f_statistic": 1.485340379436346,
+        "p_value": 0.272386856735205,
+        "significant_at_005": false
+      },
+      "error_a": {
+        "ss": 6013.305555555547,
+        "df": 10,
+        "ms": 601.3305555555546
+      },
+      "sub_plot": {
+        "ss": 20020.500000000004,
+        "df": 3,
+        "ms": 6673.500000000001,
+        "f_statistic": 37.685647058823506,
+        "p_value": 2.457709554561674e-12,
+        "significant_at_005": true
+      },
+      "interaction": {
+        "ss": 321.7499999999927,
+        "df": 6,
+        "ms": 53.624999999998785,
+        "f_statistic": 0.3028235294117576,
+        "p_value": 0.9321987589992287,
+        "significant_at_005": false
+      },
+      "error_b": {
+        "ss": 7968.750000000007,
+        "df": 45,
+        "ms": 177.08333333333348
+      },
+      "total": {
+        "ss": 51985.944444444445,
+        "df": 71
+      }
+    },
+    "provenance": {
+      "active_steps": 1,
+      "sha256": "397d4eb0ee05ead0bd3938a2af76865f9feef7245170d5afcb767850d1da1f67",
+      "headless_replay_verified": true
+    }
+  },
+  "case_study_2_beall_guardrail": {
+    "dataset": "Beall (1942) OrchardSprays 8x8 Latin Square (n=64, 8 treatments)",
+    "raw": {
+      "latin_square_f": 21.06670092236396,
+      "latin_square_p": 7.454921606231896e-12,
+      "oneway_f": 19.061816851137852,
+      "assumption_guardrail": {
+        "status": "WARNING",
+        "all_passed": false,
+        "normality": {
+          "test": "Shapiro-Wilk",
+          "n": 64,
+          "statistic": 0.9215900156915904,
+          "p_value": 0.0005795718948346134,
+          "passed": false
+        },
+        "homogeneity": {
+          "test": "Levene",
+          "statistic": 1.51315708979681,
+          "p_value": 0.18174267146394346,
+          "passed": true
+        },
+        "recommendation": "Assumption warning (normality (Shapiro-Wilk p < 0.05)). Consider Kruskal-Wallis test or data transformation (log/sqrt)."
+      }
+    },
+    "log_transformed": {
+      "latin_square_f": 51.201268400650335,
+      "latin_square_p": 1.5543614540515067e-18,
+      "assumption_guardrail": {
+        "status": "OK",
+        "all_passed": true,
+        "normality": {
+          "test": "Shapiro-Wilk",
+          "n": 64,
+          "statistic": 0.9761876775073586,
+          "p_value": 0.2513023262665262,
+          "passed": true
+        },
+        "homogeneity": {
+          "test": "Levene",
+          "statistic": 0.5239537174947161,
+          "p_value": 0.8126961281888034,
+          "passed": true
+        },
+        "recommendation": "Parametric assumptions (normality and homoscedasticity) are satisfied."
+      }
+    },
+    "nonparametric_alternative": {
+      "kruskal_wallis_h": 48.873525369373496,
+      "p_value": 2.4021493332240546e-08,
+      "eta_squared_h": 0.7757702439583095
+    }
+  },
+  "case_study_3_immer_barley_met": {
+    "dataset": "Immer, Hayes & Powers (1934) Minnesota Barley (5 varieties x 12 site-years, n=60)",
+    "rcbd_1931": {
+      "f_statistic": 4.230880681207748,
+      "p_value": 0.012138564044563073,
+      "df_treatment": 4,
+      "df_residual": 20,
+      "duncan_groups": {
+        "T": "a",
+        "P": "a",
+        "V": "a",
+        "M": "a",
+        "S": "a"
+      },
+      "sorted_means": {
+        "S": 102.03333333333335,
+        "M": 102.58333333333333,
+        "V": 103.46666666666665,
+        "P": 109.75,
+        "T": 127.39999999999998
+      }
+    },
+    "ammi_5x12": {
+      "grand_mean": 101.08999999999999,
+      "ipca1_pct": 46.640661159769735,
+      "ipca2_pct": 28.15384763447593,
+      "ipca1_plus_2_pct": 74.79450879424567,
+      "anova": {
+        "ss_genotype": 5309.972333333336,
+        "ss_environment": 31913.318000000003,
+        "ss_interaction": 7509.063666666667,
+        "ss_total": 44732.353999999985,
+        "df_genotype": 4,
+        "df_environment": 11,
+        "df_interaction": 44
+      },
+      "genotype_scores": {
+        "M": {
+          "IPCA1": -2.746826598005131,
+          "IPCA2": 10.89903790951375,
+          "mean": 94.39166666666667
+        },
+        "P": {
+          "IPCA1": -22.980375765208713,
+          "IPCA2": 18.02939114208326,
+          "mean": 102.54166666666667
+        },
+        "S": {
+          "IPCA1": -9.732945124639834,
+          "IPCA2": 11.482621106687665,
+          "mean": 91.13333333333333
+        },
+        "T": {
+          "IPCA1": 51.220318320835084,
+          "IPCA2": -1.2072975795250935,
+          "mean": 118.2
+        },
+        "V": {
+          "IPCA1": -15.760170832981451,
+          "IPCA2": -39.20375257875962,
+          "mean": 99.18333333333334
+        }
+      }
+    }
+  }
+}

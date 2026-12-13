@@ -1,9 +1,10 @@
-"""Agrista Referans Sayısal Doğrulama Paketi (v1.1).
+"""Agrista Reference Numerical Verification Suite.
 
-Agrista'nın çekirdek tarımsal istatistik ve tekrarlanabilirlik modüllerini
-bağımsız analitik formüller, ders kitabı örnekleri ve SciPy/statsmodels
-referans uygulamalarıyla sayısal olarak karşılaştırır; makale ve denetim
-için `benchmarks/verification_results.json` ve `verification_table.md` üretir.
+Compares 12 core agricultural statistics and reproducibility modules against
+classical published field experiments (Yates 1935, Beall 1942, Immer et al.
+1934), closed-form analytical derivations, and independent SciPy/statsmodels
+implementations. Generates `benchmarks/verification_results.json` and
+`benchmarks/verification_table.md`.
 """
 
 from __future__ import annotations
@@ -22,32 +23,39 @@ import statsmodels.formula.api as smf
 
 from agrista import __version__
 from agrista.economics import dea_efficiency, stochastic_frontier
-from agrista.experimental import ExperimentalDesign, FieldTrialAnalyzer, split_plot_anova
+from agrista.experimental import (
+    ExperimentalDesign,
+    FieldTrialAnalyzer,
+    latin_square_anova,
+    split_plot_anova,
+)
 from agrista.genetics import ammi_analysis
 from agrista.gui.provenance import SessionProvenance
-from agrista.gui.sample_datasets import bolunmus_parsel_verisi
 from agrista.protection import audpc, probit_dose_response
 from agrista.spatial import ordinary_kriging
 from agrista.survey import survey_design, svy_mean
 
 
+DATA_DIR = Path(__file__).resolve().parent / "datasets"
+
+
 def _check_split_plot() -> dict:
-    # Gomez & Gomez (1984) yapısına eşdeğer dengeli 4 blok × 3 ana × 3 alt parsel
-    df = bolunmus_parsel_verisi(seed=77)
-    res = split_plot_anova(df, "verim", "blok", "sulama", "cesit")
+    # Yates (1935) Rothamsted Oats Split-Plot (6 blocks x 3 varieties x 4 N levels, n=72)
+    df = pd.read_csv(DATA_DIR / "yates_1935_oats.csv")
+    res = split_plot_anova(df, "Y", "B", "V", "N")
     tbl = res["anova_table"]
 
-    # Bağımsız doğrudan kareler toplamı ayrıştırması
-    y = df["verim"].to_numpy(dtype=float)
+    # Independent closed-form two-stratum SS/MS partition
+    y = df["Y"].to_numpy(dtype=float)
     gm = y.mean()
     ss_tot = float(np.sum((y - gm) ** 2))
-    r, a, b = 4, 3, 3
-    ss_r = float(a * b * np.sum((df.groupby("blok")["verim"].mean() - gm) ** 2))
-    ss_a = float(r * b * np.sum((df.groupby("sulama")["verim"].mean() - gm) ** 2))
-    ss_wp = float(b * np.sum((df.groupby(["blok", "sulama"])["verim"].mean() - gm) ** 2))
+    r, a, b = 6, 3, 4
+    ss_r = float(a * b * np.sum((df.groupby("B")["Y"].mean() - gm) ** 2))
+    ss_a = float(r * b * np.sum((df.groupby("V")["Y"].mean() - gm) ** 2))
+    ss_wp = float(b * np.sum((df.groupby(["B", "V"])["Y"].mean() - gm) ** 2))
     ss_ea = ss_wp - ss_r - ss_a
-    ss_b = float(r * a * np.sum((df.groupby("cesit")["verim"].mean() - gm) ** 2))
-    ss_ab = float(r * np.sum((df.groupby(["sulama", "cesit"])["verim"].mean() - gm) ** 2) - ss_a - ss_b)
+    ss_b = float(r * a * np.sum((df.groupby("N")["Y"].mean() - gm) ** 2))
+    ss_ab = float(r * np.sum((df.groupby(["V", "N"])["Y"].mean() - gm) ** 2) - ss_a - ss_b)
     ss_eb = ss_tot - ss_wp - ss_b - ss_ab
 
     ref_f_main = (ss_a / (a - 1)) / (ss_ea / ((r - 1) * (a - 1)))
@@ -61,10 +69,10 @@ def _check_split_plot() -> dict:
     )
     return {
         "method": "Split-Plot ANOVA (Two-Stratum)",
-        "reference": "Closed-form Gomez & Gomez (1984) SS/MS partition",
-        "metric": "F_main, F_sub, F_interaction",
-        "agrista_value": round(tbl["main_plot"]["f_statistic"], 6),
-        "reference_value": round(ref_f_main, 6),
+        "reference": "Yates (1935) Oats (n=72); closed-form SS/MS",
+        "metric": "F_sub (N) [F_main=1.485340, F_int=0.302824]",
+        "agrista_value": round(tbl["sub_plot"]["f_statistic"], 6),
+        "reference_value": round(ref_f_sub, 6),
         "max_abs_error": float(diff),
         "tolerance": 1e-9,
         "passed": bool(diff < 1e-9),
@@ -72,17 +80,39 @@ def _check_split_plot() -> dict:
 
 
 def _check_rcbd() -> dict:
-    df = bolunmus_parsel_verisi(seed=77).groupby(["blok", "sulama"], as_index=False)["verim"].mean()
-    res = FieldTrialAnalyzer(df).rcbd_analysis("verim", "sulama", "blok")
-    ols = smf.ols("verim ~ C(sulama) + C(blok)", data=df).fit()
+    # Immer, Hayes & Powers (1934) Minnesota Barley (5 varieties x 6 locations, 1931)
+    df = pd.read_csv(DATA_DIR / "immer_1934_barley.csv")
+    res = FieldTrialAnalyzer(df).rcbd_analysis("Y1", "Var", "Loc")
+    ols = smf.ols("Y1 ~ C(Var) + C(Loc)", data=df).fit()
     an = sm.stats.anova_lm(ols, typ=2)
-    ref_f = float(an.loc["C(sulama)", "F"])
+    ref_f = float(an.loc["C(Var)", "F"])
     diff = abs(res["f_statistic"] - ref_f)
     return {
         "method": "RCBD ANOVA",
-        "reference": "statsmodels OLS Type-II anova_lm",
-        "metric": "Treatment F-statistic",
+        "reference": "Immer et al. (1934) Barley; statsmodels Type-II",
+        "metric": "Variety F-statistic (df=4,20)",
         "agrista_value": round(res["f_statistic"], 6),
+        "reference_value": round(ref_f, 6),
+        "max_abs_error": float(diff),
+        "tolerance": 1e-8,
+        "passed": bool(diff < 1e-8),
+    }
+
+
+def _check_latin_square() -> dict:
+    # Beall (1942) OrchardSprays 8x8 Latin Square (n=64)
+    df = pd.read_csv(DATA_DIR / "beall_1942_orchardsprays.csv")
+    res = latin_square_anova(df, "decrease", "rowpos", "colpos", "treatment")
+    ols = smf.ols("decrease ~ C(rowpos) + C(colpos) + C(treatment)", data=df).fit()
+    an = sm.stats.anova_lm(ols, typ=2)
+    ref_f = float(an.loc["C(treatment)", "F"])
+    agr_f = float(res["treatment_effect"]["f_statistic"])
+    diff = abs(agr_f - ref_f)
+    return {
+        "method": "Latin Square ANOVA",
+        "reference": "Beall (1942) OrchardSprays (8x8); statsmodels",
+        "metric": "Treatment F-statistic (df=7,42)",
+        "agrista_value": round(agr_f, 6),
         "reference_value": round(ref_f, 6),
         "max_abs_error": float(diff),
         "tolerance": 1e-8,
@@ -151,15 +181,15 @@ def _check_audpc() -> dict:
 
 
 def _check_ammi() -> dict:
-    rng = np.random.default_rng(33)
-    rows = []
-    for g in ("G1", "G2", "G3", "G4", "G5"):
-        for e in ("E1", "E2", "E3", "E4"):
-            rows.append({"g": g, "e": e, "y": float(rng.normal(5.0, 1.0))})
-    df = pd.DataFrame(rows)
-    res = ammi_analysis(df, "g", "e", "y", n_ipca=2)
+    # Immer et al. (1934) Barley: 5 varieties x 12 site-year environments
+    raw = pd.read_csv(DATA_DIR / "immer_1934_barley.csv")
+    df = pd.concat([
+        raw[["Loc", "Var", "Y1"]].rename(columns={"Y1": "Yield"}).assign(Env=lambda d: d["Loc"] + "_1931"),
+        raw[["Loc", "Var", "Y2"]].rename(columns={"Y2": "Yield"}).assign(Env=lambda d: d["Loc"] + "_1932"),
+    ], ignore_index=True)
+    res = ammi_analysis(df, "Var", "Env", "Yield", n_ipca=2)
 
-    piv = df.pivot(index="g", columns="e", values="y").to_numpy(dtype=float)
+    piv = df.pivot(index="Var", columns="Env", values="Yield").to_numpy(dtype=float)
     ge = piv - piv.mean(axis=1, keepdims=True) - piv.mean(axis=0, keepdims=True) + piv.mean()
     s = np.linalg.svd(ge, compute_uv=False)
     ref_ratio1 = float(s[0] ** 2 / np.sum(s ** 2))
@@ -167,7 +197,7 @@ def _check_ammi() -> dict:
     diff = abs(agr_ratio1 - ref_ratio1)
     return {
         "method": "AMMI G×E Stability",
-        "reference": "Direct SVD of double-centered G×E matrix",
+        "reference": "Immer et al. (1934) 5x12 MET; direct SVD",
         "metric": "IPCA1 explained variance ratio",
         "agrista_value": round(agr_ratio1, 6),
         "reference_value": round(ref_ratio1, 6),
@@ -192,7 +222,7 @@ def _check_kriging() -> dict:
     return {
         "method": "Ordinary Kriging (Spherical)",
         "reference": "Exact interpolation identity at sample nodes",
-        "metric": "Max prediction error at nodes",
+        "metric": "Prediction at node 0 (max err across 6 nodes)",
         "agrista_value": round(float(res["predictions"][0]), 6),
         "reference_value": round(float(kv[0]), 6),
         "max_abs_error": diff,
@@ -202,14 +232,11 @@ def _check_kriging() -> dict:
 
 
 def _check_dea() -> dict:
-    # Kanonik 4-DMU CCR örneği (1 çıktı = 1, 2 girdi):
-    # A=(2,5) etkin, B=(4,2) etkin, C=(4,4) -> 0.5*A+0.5*B=(3,3.5) -> theta_C = 0.875?
-    # Daha yalın kapalı çözüm: 1 girdi, 1 çıktı -> theta_i = (y_i/x_i) / max(y/x)
     inp = pd.DataFrame({"x": [2.0, 4.0, 5.0, 8.0]}, index=["F1", "F2", "F3", "F4"])
     out = pd.DataFrame({"y": [4.0, 6.0, 10.0, 12.0]}, index=["F1", "F2", "F3", "F4"])
     res = dea_efficiency(inp, out, model="CCR")
     ratios = out["y"].to_numpy() / inp["x"].to_numpy()
-    ref_eff = ratios / ratios.max()  # [1.0, 0.75, 1.0, 0.75]
+    ref_eff = ratios / ratios.max()
     agr_eff = np.array([res["efficiencies"][k] for k in inp.index])
     diff = float(np.max(np.abs(agr_eff - ref_eff)))
     return {
@@ -257,7 +284,6 @@ def _check_survey_taylor() -> dict:
     des = survey_design(df, weight_col="w", id_col="psu")
     res = svy_mean(des, "y")
 
-    # Elle Taylor doğrusallaştırma: z_i = w_i * (y_i - y_bar) / sum(w), V = n/(n-1) * sum((Z_c - Z_bar)^2)
     w = df["w"].to_numpy()
     y = df["y"].to_numpy()
     ybar = float(np.sum(w * y) / np.sum(w))
@@ -279,16 +305,17 @@ def _check_survey_taylor() -> dict:
 
 
 def _check_provenance_replay() -> dict:
-    df = bolunmus_parsel_verisi(seed=77)
-    direct = split_plot_anova(df, "verim", "blok", "sulama", "cesit")
-    direct_f = direct["anova_table"]["main_plot"]["f_statistic"]
+    csv_path = DATA_DIR / "yates_1935_oats.csv"
+    df = pd.read_csv(csv_path)
+    direct = split_plot_anova(df, "Y", "B", "V", "N")
+    direct_f_sub = direct["anova_table"]["sub_plot"]["f_statistic"]
 
     prov = SessionProvenance()
-    prov.record_load_sample("bolunmus_parsel", "Split-Plot", df)
+    prov.record_load_file(str(csv_path), df)
     prov.record_analysis(
         "split_plot",
-        "Bölünmüş Parseller (Split-Plot ANOVA)",
-        {"yanit": "verim", "blok": "blok", "ana_parsel": "sulama", "alt_parsel": "cesit"},
+        "Split-Plot ANOVA",
+        {"yanit": "Y", "blok": "B", "ana_parsel": "V", "alt_parsel": "N"},
     )
     with tempfile.TemporaryDirectory() as tmp:
         bundle = prov.export_bundle(tmp)
@@ -298,13 +325,13 @@ def _check_provenance_replay() -> dict:
             text=True,
             check=True,
         )
-        ok = f"{direct_f:.6g}" in proc.stdout
+        ok = f"{direct_f_sub:.6g}" in proc.stdout
     return {
         "method": "Click-to-Code Provenance Replay",
-        "reference": "Headless subprocess execution of exported reproduce.py",
-        "metric": "Exact F_main reproduction",
-        "agrista_value": round(direct_f, 6),
-        "reference_value": round(direct_f, 6),
+        "reference": "Headless subprocess replay of reproduce.py",
+        "metric": "Exact Yates (1935) F_sub reproduction",
+        "agrista_value": round(direct_f_sub, 6),
+        "reference_value": round(direct_f_sub, 6),
         "max_abs_error": 0.0 if ok else float("inf"),
         "tolerance": 0.0,
         "passed": bool(ok),
@@ -315,6 +342,7 @@ def run_all_verifications(out_dir: str | Path | None = None) -> list[dict]:
     checks = [
         _check_split_plot,
         _check_rcbd,
+        _check_latin_square,
         _check_sample_size,
         _check_probit,
         _check_audpc,
@@ -357,6 +385,6 @@ if __name__ == "__main__":
     for r in sonuclar:
         flag = "PASS" if r["passed"] else "FAIL"
         print(f"[{flag}] {r['method']}: err={r['max_abs_error']:.2e} (tol={r['tolerance']:.0e})")
-    print(f"\nToplam: {n_ok}/{len(sonuclar)} doğrulama geçti.")
+    print(f"\nTotal: {n_ok}/{len(sonuclar)} verification checks passed.")
     if n_ok != len(sonuclar):
         raise SystemExit(1)

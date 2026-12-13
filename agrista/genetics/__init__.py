@@ -365,7 +365,7 @@ def stability_indices(
 
 
 # ---------------------------------------------------------------------------
-# Premium Program parity: Faktör analizi (Dimension Reduction → Factor)
+# Genişletilmiş modül: Faktör analizi (Dimension Reduction → Factor)
 # ---------------------------------------------------------------------------
 
 
@@ -398,7 +398,7 @@ def factor_analysis(
     n_factors: int = 2,
     rotation: str = "varimax",
 ) -> dict:
-    """Faktör analizi (Premium Program: Dimension Reduction → Factor).
+    """Faktör analizi (Menü: Dimension Reduction → Factor).
     
     Temel bileşen çıkarması + isteğe bağlı varimax döndürmesi;
     komunallıklar ve faktör başına açıklanan varyans raporlanır.
@@ -452,7 +452,7 @@ def kmeans_cluster(
     seed: Optional[int] = 42,
     max_iter: int = 100,
 ) -> dict:
-    """K-Ortalamalar kümeleme (Premium Program: Classify → K-Means Cluster).
+    """K-Ortalamalar kümeleme (Menü: Classify → K-Means Cluster).
     
     Değişkenler standartlaştırıldıktan sonra Lloyd algoritması çalıştırılır;
     küme etiketleri, merkezler ve boyut bazında ANOVA-F benzeri ayrışma

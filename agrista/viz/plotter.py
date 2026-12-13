@@ -627,7 +627,7 @@ class AgristaPlotter:
         data: pd.Series | np.ndarray,
         title: str = "Q-Q Grafiği",
     ) -> plt.Figure:
-        """Normal Q-Q grafiği (Premium Program: Descriptive Statistics → Explore)."""
+        """Normal Q-Q grafiği (Menü: Descriptive Statistics → Explore)."""
         arr = np.asarray(data, dtype=float).flatten()
         arr = arr[~np.isnan(arr)]
         if len(arr) < 3:
@@ -654,7 +654,7 @@ class AgristaPlotter:
         data: pd.Series | np.ndarray,
         title: str = "P-P Grafiği",
     ) -> plt.Figure:
-        """Normal P-P grafiği (Premium Program: Descriptive Statistics → Explore)."""
+        """Normal P-P grafiği (Menü: Descriptive Statistics → Explore)."""
         arr = np.asarray(data, dtype=float).flatten()
         arr = arr[~np.isnan(arr)]
         if len(arr) < 3:
@@ -683,7 +683,7 @@ class AgristaPlotter:
         values: list,
         title: str = "Pasta Grafiği",
     ) -> plt.Figure:
-        """Pasta grafiği (Premium Program: Graphs → Legacy Dialogs → Pie)."""
+        """Pasta grafiği (Menü: Graphs → Legacy Dialogs → Pie)."""
         values = np.asarray(values, dtype=float)
         if len(labels) != len(values) or len(values) < 2:
             raise ValueError("En az 2 etiket/değer çifti gerekli")
@@ -706,7 +706,7 @@ class AgristaPlotter:
         xlabel: str = "X",
         ylabel: str = "Y",
     ) -> plt.Figure:
-        """Çizgi grafiği (Premium Program: Graphs → Legacy Dialogs → Line)."""
+        """Çizgi grafiği (Menü: Graphs → Legacy Dialogs → Line)."""
         x_arr = np.asarray(x)
         y_arr = np.asarray(y, dtype=float)
         if len(x_arr) != len(y_arr) or len(y_arr) < 2:
@@ -730,7 +730,7 @@ class AgristaPlotter:
         title: str = "Hata Çubukları",
     ) -> plt.Figure:
         """Hata çubuğu grafiği — grup ortalaması ± GA
-        (Premium Program: Graphs → Legacy Dialogs → Error Bar)."""
+        (Menü: Graphs → Legacy Dialogs → Error Bar)."""
         for col in (x_col, y_col):
             if col not in data.columns:
                 raise ValueError(f"Sütun bulunamadı: {col}")

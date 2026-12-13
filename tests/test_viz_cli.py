@@ -347,7 +347,7 @@ class TestCli:
 
 
 class TestCliWave3:
-    """Üçüncü dalga Premium Program komutları: multinom, ordlogit, discriminant,
+    """Üçüncü dalga Standart istatistik komutları: multinom, ordlogit, discriminant,
     correspondence."""
 
     @pytest.fixture

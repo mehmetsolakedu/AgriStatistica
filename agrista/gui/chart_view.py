@@ -267,6 +267,8 @@ class ChartPanel(QWidget):
             self.plotter = AgristaPlotter(theme=theme)
         eski = self._son_figur
         fig = spec["ciz"](self.plotter, self.df, degerler)
+        if self._lang == "en" and fig.axes and fig.axes[0].get_title():
+            fig.axes[0].set_title(t(tip, "en"))
         self._son_figur = fig
         w_px, h_px = self.canvas.width(), self.canvas.height()
         if w_px > 120 and h_px > 120:

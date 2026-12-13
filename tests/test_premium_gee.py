@@ -1,4 +1,4 @@
-"""Premium Program GEE testleri."""
+"""Standart istatistik GEE testleri."""
 import numpy as np
 import pandas as pd
 import pytest

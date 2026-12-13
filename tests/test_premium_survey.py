@@ -1,4 +1,4 @@
-"""Premium Program Karmaşık Örneklem (Taylor linearizasyonu) testleri."""
+"""Standart istatistik Karmaşık Örneklem (Taylor linearizasyonu) testleri."""
 import numpy as np
 import pandas as pd
 import pytest

@@ -1,4 +1,4 @@
-"""Premium Program GLM (tek değişkenli + tekrarlı ölçüm) testleri."""
+"""Standart istatistik GLM (tek değişkenli + tekrarlı ölçüm) testleri."""
 import numpy as np
 import pandas as pd
 import pytest

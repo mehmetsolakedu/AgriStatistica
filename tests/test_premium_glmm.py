@@ -1,4 +1,4 @@
-"""Premium Program GLMM (PQL) testleri."""
+"""Standart istatistik GLMM (PQL) testleri."""
 import numpy as np
 import pandas as pd
 import pytest

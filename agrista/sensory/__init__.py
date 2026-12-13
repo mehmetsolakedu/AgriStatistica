@@ -137,7 +137,7 @@ def panel_anova(
 
 
 def cronbach_alpha(matrix: pd.DataFrame | np.ndarray) -> dict:
-    """Cronbach alfa güvenirlik katsayısı (Premium Program: Scale → Reliability Analysis).
+    """Cronbach alfa güvenirlik katsayısı (Menü: Scale → Reliability Analysis).
     
     matrix: satırlar = denekler, sütunlar = maddeler/panelistler.
     Duyusal panellerde ve anket çalışmalarında iç tutarlılık ölçütü.
@@ -156,7 +156,7 @@ def cronbach_alpha(matrix: pd.DataFrame | np.ndarray) -> dict:
     
     alpha = float(k / (k - 1) * (1 - item_vars.sum() / total_var))
     
-    # Madde silindiğinde alfa (Premium Program 'Alpha if item deleted')
+    # Madde silindiğinde alfa (Standart istatistik 'Alpha if item deleted')
     alpha_if_deleted = {}
     for col in df.columns:
         rest = df.drop(columns=[col])

@@ -157,14 +157,14 @@ def load_json(filepath: str | Path, **kwargs) -> AgristaData:
 
 
 # ---------------------------------------------------------------------------
-# Premium Program Data menüsü denkliği: Sort Cases, Aggregate, Weight Cases,
+# Standart istatistik Data menüsü denkliği: Sort Cases, Aggregate, Weight Cases,
 # Merge Files, Split File, Select Cases
 # ---------------------------------------------------------------------------
 
 
 def sort_cases(data: pd.DataFrame, by: list[str],
                ascending: bool | list[bool] = True) -> pd.DataFrame:
-    """Vakaları sırala (Premium Program: Data → Sort Cases)."""
+    """Vakaları sırala (Menü: Data → Sort Cases)."""
     by = list(by)
     missing = [c for c in by if c not in data.columns]
     if missing:
@@ -177,7 +177,7 @@ def aggregate_data(
     break_cols: list[str],
     agg_map: dict[str, str | list[str]],
 ) -> pd.DataFrame:
-    """Veriyi grup bazında özetle (Premium Program: Data → Aggregate).
+    """Veriyi grup bazında özetle (Menü: Data → Aggregate).
 
     agg_map: {sütun: 'mean'|'median'|'sum'|'count'|'min'|'max'} veya
     birden çok istatistik listesi.
@@ -200,7 +200,7 @@ def aggregate_data(
 
 
 def weight_cases(data: pd.DataFrame, weight_col: str) -> dict:
-    """Vaka ağırlıklandırma raporu (Premium Program: Data → Weight Cases).
+    """Vaka ağırlıklandırma raporu (Menü: Data → Weight Cases).
 
     Ağırlıklar doğrulanır; toplam ağırlık, eşdeğer vaka sayısı ve
     sayısal sütunların ağırlıklı ortalamaları döndürülür.
@@ -240,7 +240,7 @@ def merge_files(
     how: str = "inner",
     add_cases: bool = False,
 ) -> pd.DataFrame:
-    """Dosya birleştirme (Premium Program: Data → Merge Files).
+    """Dosya birleştirme (Menü: Data → Merge Files).
 
     add_cases=False: değişken ekleme (join); add_cases=True: vaka ekleme
     (concat). how: inner/left/right/outer.
@@ -255,7 +255,7 @@ def merge_files(
 
 
 def split_file(data: pd.DataFrame, group_col: str) -> dict:
-    """Dosyayı böl (Premium Program: Data → Split File) — grup → alt veri sözlüğü."""
+    """Dosyayı böl (Menü: Data → Split File) — grup → alt veri sözlüğü."""
     if group_col not in data.columns:
         raise ValueError(f"Sütun bulunamadı: {group_col}")
     return {
@@ -266,7 +266,7 @@ def split_file(data: pd.DataFrame, group_col: str) -> dict:
 
 def identify_duplicates(data: pd.DataFrame,
                         columns: Optional[list[str]] = None) -> dict:
-    """Yinelenen vakaları tespit et (Premium Program: Data → Identify Duplicate Cases)."""
+    """Yinelenen vakaları tespit et (Menü: Data → Identify Duplicate Cases)."""
     subset = list(columns) if columns else None
     if subset:
         missing = [c for c in subset if c not in data.columns]
@@ -283,7 +283,7 @@ def identify_duplicates(data: pd.DataFrame,
 
 def transpose_data(data: pd.DataFrame,
                    index_col: Optional[str] = None) -> pd.DataFrame:
-    """Veriyi devir (Premium Program: Data → Transpose)."""
+    """Veriyi devir (Menü: Data → Transpose)."""
     if index_col is not None:
         if index_col not in data.columns:
             raise ValueError(f"Sütun bulunamadı: {index_col}")
@@ -304,7 +304,7 @@ def restructure_data(
     index_col: Optional[str] = None,
     columns_col: Optional[str] = None,
 ) -> pd.DataFrame:
-    """Veriyi yeniden yapılandır (Premium Program: Data → Restructure).
+    """Veriyi yeniden yapılandır (Menü: Data → Restructure).
 
     direction='long': geniş → uzun (melt); direction='wide': uzun → geniş
     (pivot).
@@ -322,7 +322,7 @@ def restructure_data(
 
 def compare_datasets(left: pd.DataFrame, right: pd.DataFrame,
                      key_col: str) -> dict:
-    """Veri setlerini karşılaştır (Premium Program: Data → Compare Datasets)."""
+    """Veri setlerini karşılaştır (Menü: Data → Compare Datasets)."""
     if key_col not in left.columns or key_col not in right.columns:
         raise ValueError(f"Anahtar sütun bulunamadı: {key_col}")
     left_keys = set(left[key_col])
@@ -345,7 +345,7 @@ def compare_datasets(left: pd.DataFrame, right: pd.DataFrame,
 
 def define_measurement_level(data: pd.DataFrame, column: str,
                              level: str) -> pd.DataFrame:
-    """Ölçüm düzeyi tanımla (Premium Program: Data → Define Measurement Level).
+    """Ölçüm düzeyi tanımla (Menü: Data → Define Measurement Level).
 
     level: 'nominal', 'ordinal', 'scale'. Bilgi sütun attrs'ında saklanır.
     """

@@ -3,8 +3,8 @@ Agrista — Tarımsal İstatistik Yazılımı
 Agricultural Statistical Analysis Toolkit
 """
 
-__version__ = "1.1.1"
-__author__ = "Agrista Team"
+__version__ = "1.2.0"
+__author__ = "Mehmet Solak"
 
 from agrista.data import AgristaData, load_csv, load_excel, load_json
 from agrista.analysis import (
@@ -27,12 +27,12 @@ from agrista import animal       # Zootekni: karışık modeller, laktasyon
 from agrista import sensory      # Bahçe bitkileri: duyusal analiz
 from agrista import spatial      # Toprak bilimi: varyogram, IDW
 from agrista import economics    # Tarım ekonomisi: DEA, logit
-from agrista import transform    # Premium Program Transform: compute, recode, bin, impute
-from agrista import forecasting  # Premium Program Forecasting: Holt-Winters, ARIMA, ayrıştırma
-from agrista import survival     # Premium Program Survival: Kaplan-Meier, log-rank
-from agrista import quality      # Premium Program Quality Control: X-bar/R, p, Pareto
-from agrista import marketing    # Premium Program Direct Marketing: RFM, mailing, profil
-from agrista import survey       # Premium Program Complex Samples: Taylor
+from agrista import transform    # Standart istatistik Transform: compute, recode, bin, impute
+from agrista import forecasting  # Standart istatistik Forecasting: Holt-Winters, ARIMA, ayrıştırma
+from agrista import survival     # Standart istatistik Survival: Kaplan-Meier, log-rank
+from agrista import quality      # Standart istatistik Quality Control: X-bar/R, p, Pareto
+from agrista import marketing    # Standart istatistik Direct Marketing: RFM, mailing, profil
+from agrista import survey       # Standart istatistik Complex Samples: Taylor
 
 __all__ = [
     "__version__",

@@ -1,5 +1,5 @@
 """
-Agrista Survival Module — Yaşam Analizi (Premium Program: Survival)
+Agrista Survival Module — Yaşam Analizi (Menü: Survival)
 
 Kaplan-Meier sağkalım tahmini (Greenwood standart hatalı) ve iki grup
 karşılaştırması için log-rank testi. Tarımda tohum çimlenme süreleri,
@@ -15,7 +15,7 @@ from scipy import stats
 
 def kaplan_meier(time: pd.Series | np.ndarray,
                  event: pd.Series | np.ndarray) -> dict:
-    """Kaplan-Meier sağkalım tahmini (Premium Program: Survival → Kaplan-Meier).
+    """Kaplan-Meier sağkalım tahmini (Menü: Survival → Kaplan-Meier).
 
     time: olay/sansür zamanları (≥ 0)
     event: 1 = olay gözlendi, 0 = sansürlendi
@@ -75,7 +75,7 @@ def kaplan_meier(time: pd.Series | np.ndarray,
 
 def log_rank_test(time1, event1, time2, event2) -> dict:
     """Log-rank testi — iki sağkalım eğrisinin karşılaştırılması
-    (Premium Program: Survival → Kaplan-Meier, factor karşılaştırması).
+    (Menü: Survival → Kaplan-Meier, factor karşılaştırması).
 
     Mantel-Cox biçimi: X² = (O1 − E1)² / V1.
     """
@@ -129,7 +129,7 @@ def life_tables(
     event: pd.Series | np.ndarray,
     interval_width: float = 1.0,
 ) -> dict:
-    """Yaşam tabloları — aktüeryal yöntem (Premium Program: Survival → Life Tables).
+    """Yaşam tabloları — aktüeryal yöntem (Menü: Survival → Life Tables).
 
     Sabit genişlikli aralıklarda riske giren/sansürlenen/olay sayıları,
     düzeltilmiş risk kümesi, ölüm oranı, kümülatif sağkalım ve tehlike
@@ -201,7 +201,7 @@ def cox_regression(
     covariates: pd.DataFrame | np.ndarray,
     max_iter: int = 100,
 ) -> dict:
-    """Cox orantılı tehlike regresyonu (Premium Program: Survival → Cox Regression).
+    """Cox orantılı tehlike regresyonu (Menü: Survival → Cox Regression).
 
     Kısmi olabilirlik (Breslow bağ yöntemi) Newton-Raphson ile ençoklanır.
     Katsayılar, exp(β) tehlike oranları, Wald testleri ve Harrell C
