@@ -195,3 +195,46 @@ class TestStochasticFrontier:
                            "x": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]})
         with pytest.raises(ValueError, match="pozitif"):
             stochastic_frontier(df, "y", ["x"], log_transform=True)
+
+
+class TestV1CliCommands:
+    def test_splitplot_kriging_sfa_cli(self, tmp_path):
+        from click.testing import CliRunner
+        from agrista.cli import main as cli_main
+        from agrista.gui.sample_datasets import (
+            bolunmus_parsel_verisi,
+            tarim_ekonomisi_verisi,
+            toprak_mekansal_verisi,
+        )
+
+        runner = CliRunner()
+
+        sp_csv = tmp_path / "sp.csv"
+        bolunmus_parsel_verisi().to_csv(sp_csv, index=False)
+        res_sp = runner.invoke(
+            cli_main,
+            ["splitplot", str(sp_csv), "--yanit", "verim", "--blok", "blok",
+             "--ana", "sulama", "--alt", "cesit"],
+        )
+        assert res_sp.exit_code == 0
+        assert "Split-Plot" in res_sp.output
+
+        kr_csv = tmp_path / "kr.csv"
+        toprak_mekansal_verisi().to_csv(kr_csv, index=False)
+        res_kr = runner.invoke(
+            cli_main,
+            ["kriging", str(kr_csv), "--x", "coord_x", "--y", "coord_y",
+             "--deger", "toprak_ph", "--izgara", "6"],
+        )
+        assert res_kr.exit_code == 0
+        assert "Ordinary Kriging" in res_kr.output
+
+        sfa_json = tmp_path / "sfa.json"
+        tarim_ekonomisi_verisi().to_json(sfa_json, orient="records")
+        res_sfa = runner.invoke(
+            cli_main,
+            ["sfa", str(sfa_json), "--cikti", "cikti_tl",
+             "--girdiler", "emek_isgunu,sermaye_bin_tl,arazi_ha"],
+        )
+        assert res_sfa.exit_code == 0
+        assert "SFA" in res_sfa.output

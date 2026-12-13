@@ -512,3 +512,11 @@ Hata Çubuğu (gömülü canvas, açık/koyu tema desteği).
 
 - ✅ `dist/Agrista.app` (PyInstaller üretimi, imza gerektirmez)
 - ✅ `dist/Agrista-*-macOS.dmg` (kurulum paketi)
+
+## Güncelleme 8 — v1.0.0 Tamamlama (Masaüstü Wave 2 + Tarımsal Kapanış)
+
+- ✅ Masaüstü menü çubuğu 23 taşan üst menüden 8 temiz kategoriye sadeleştirildi (`Dosya`, `Veri`, `Dönüşüm`, `Analiz`, `Tarım Branşları`, `Grafikler`, `Görünüm`, `Yardım`); tüm `"(planlanıyor)"` yer tutucuları kaldırıldı.
+- ✅ `agrista/gui/registry.py` 16'dan **107** bağlı analiz, dönüşüm, veri yönetimi ve 8 tarım alt branş aracına genişletildi; veri değiştiren işlemler için Geri Al (Undo) yığını eklendi.
+- ✅ `ChartPanel` tam etkileşimli hale getirildi (16 grafik tipi, 4 tema, dinamik sütun seçiciler, otomatik canvas boyutlama, PNG/SVG/PDF/HTML kayıt); 6 yerleşik tarım örnek veri seti, CSV/Excel/JSON açma, CSV/Excel kaydetme, TXT/MD/HTML sonuç dışa aktarma, Dashboard/Auto-EDA açma ve tarayıcı açan güncelleyici eklendi.
+- ✅ Ertelenen tarımsal istatistik yöntemleri (`split_plot_anova`, `fit_variogram_model` + `ordinary_kriging`, `stochastic_frontier`) kütüphane + CLI (`splitplot`, `kriging`, `sfa`) + GUI'ye eklendi.
+- ✅ Çekirdek düzeltmeler: iki örneklem `sample_size_calculation` 2× katsayısı, Pandas 3/4 uyarısız kategorik tespiti, `openpyxl` çekirdek bağımlılığı, `PySide6-Essentials` hafif GUI ekstrası, CI'da tüm `test_gui_*.py` dosyalarının çalıştırılması ve `agrista-gui.spec` dinamik sürüm okuma.

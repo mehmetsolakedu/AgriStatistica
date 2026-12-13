@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agrista"
-version = "0.4.0"
+version = "1.0.0"
 description = "Tarımsal İstatistik Yazılımı — Agricultural Statistical Analysis Toolkit"
 readme = "README.md"
 license = {text = "MIT"}
@@ -13,7 +13,7 @@ authors = [
     {name = "Agrista Team"}
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Agriculture",
     "License :: OSI Approved :: MIT License",

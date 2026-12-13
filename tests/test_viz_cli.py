@@ -193,9 +193,10 @@ class TestCli:
         assert "Satır sayısı: 40" in result.output
 
     def test_version(self, runner):
+        from agrista import __version__
         result = runner.invoke(cli_main, ["--version"])
         assert result.exit_code == 0
-        assert "0.4.0" in result.output
+        assert __version__ in result.output
 
     def test_info_command(self, runner, csv_file):
         result = runner.invoke(cli_main, ["info", csv_file])

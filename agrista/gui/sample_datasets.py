@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Callable
+
 import numpy as np
 import pandas as pd
 
@@ -155,7 +157,7 @@ def tarim_ekonomisi_verisi(n: int = 60, seed: int = 99) -> pd.DataFrame:
     })
 
 
-SAMPLE_DATASETS: dict[str, tuple[str, callable]] = {
+SAMPLE_DATASETS: dict[str, tuple[str, Callable[[], pd.DataFrame]]] = {
     "ciftlik_verim": ("Çiftlik Verim Verisi (100 satır)", ciftlik_verim_verisi),
     "bolunmus_parsel": ("Bölünmüş Parsel Tarla Denemesi (36 satır)", bolunmus_parsel_verisi),
     "toprak_mekansal": ("Toprak Mekânsal Örnekleme (45 nokta)", toprak_mekansal_verisi),

@@ -255,8 +255,11 @@ Literatürde her branşta tekrar eden ve Agrista'da eksik olan taban araçlar:
 
 ## 9. Agrista Uygulama Yol Haritası
 
-> **Durum (2026-08-05): P0, P1 ve P2'nin tamamı uygulandı ve test edildi
-> (140+ test). Kriging (pykrige) ve SFA bilinçli olarak ertelendi.**
+> **Durum (v1.0.0): P0, P1, P2 ve ertelenen tüm yöntemler tamamlandı.**
+> - Bölünmüş parseller (`agrista.experimental.split_plot_anova` + `ExperimentalDesign.split_plot`),
+> - Teorik varyogram uydurma + saf NumPy/SciPy `agrista.spatial.ordinary_kriging`,
+> - Yarı-normal MLE + Battese-Coelli teknik etkinlik ile `agrista.economics.stochastic_frontier` (SFA)
+> eklendi ve CLI + Masaüstü GUI'ye bağlandı.
 
 Mevcut yapı: `analysis/` (t-test, ANOVA, regresyon, ki-kare, Tukey/Duncan,
 parametrik olmayan testler), `models/` (büyüme, verim, risk), `experimental/`
