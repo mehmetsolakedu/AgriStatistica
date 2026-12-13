@@ -704,7 +704,13 @@ def frequencies(data: pd.DataFrame, columns: Optional[list] = None) -> dict:
     columns verilmezse kategorik (object/category) sütunlar kullanılır.
     """
     if columns is None:
-        columns = list(data.select_dtypes(include=["object", "category", "bool"]).columns)
+        columns = [
+            c for c in data.columns
+            if pd.api.types.is_string_dtype(data[c])
+            or isinstance(data[c].dtype, pd.CategoricalDtype)
+            or pd.api.types.is_bool_dtype(data[c])
+            or data[c].dtype == object
+        ]
     if not columns:
         raise ValueError("Frekans tablosu için kategorik sütun bulunamadı")
     missing = [c for c in columns if c not in data.columns]

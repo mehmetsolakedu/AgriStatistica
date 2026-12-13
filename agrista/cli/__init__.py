@@ -1672,7 +1672,12 @@ def _menu_frequencies():
     
     path = _ask_file("Veri dosyası yolu (CSV/Excel)")
     df = _load_file(path).dataframe
-    cat_cols = list(df.select_dtypes(include=["object", "category"]).columns)
+    cat_cols = [
+        c for c in df.columns
+        if pd.api.types.is_string_dtype(df[c])
+        or isinstance(df[c].dtype, pd.CategoricalDtype)
+        or df[c].dtype == object
+    ]
     col = _ask_column(df, "Frekansı alınacak sütun",
                       default=cat_cols[0] if cat_cols else None)
     _print_frequencies_result(freq_calc(df, [col]))

@@ -181,14 +181,15 @@ class RiskAnalysisModel:
         mean_yield: float,
         std_yield: float,
         n_simulations: int = 10000,
-        confidence_levels: list[float] = None
+        confidence_levels: list[float] = None,
+        seed: int | None = 42,
     ) -> dict:
         """Monte Carlo simülasyonu ile verim risk analizi."""
         if confidence_levels is None:
             confidence_levels = [0.90, 0.95, 0.99]
-        
-        np.random.seed(42)
-        simulated_yields = np.random.normal(mean_yield, std_yield, n_simulations)
+
+        rng = np.random.default_rng(seed)
+        simulated_yields = rng.normal(mean_yield, std_yield, n_simulations)
         
         results = {
             "mean": float(np.mean(simulated_yields)),
