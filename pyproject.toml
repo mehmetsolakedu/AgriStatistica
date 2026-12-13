@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agrista"
-version = "0.4.0"
+version = "1.0.0"
 description = "Tarımsal İstatistik Yazılımı — Agricultural Statistical Analysis Toolkit"
 readme = "README.md"
 license = {text = "MIT"}
@@ -13,7 +13,7 @@ authors = [
     {name = "Agrista Team"}
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Agriculture",
     "License :: OSI Approved :: MIT License",
@@ -30,6 +30,7 @@ dependencies = [
     "statsmodels>=0.14.0",
     "click>=8.1.0",
     "plotly>=5.18",
+    "openpyxl>=3.1.0",
 ]
 
 [project.optional-dependencies]
@@ -38,7 +39,10 @@ viz = [
     "folium>=0.14.0",
 ]
 gui = [
-    "PySide6>=6.6",
+    "PySide6-Essentials>=6.6",
+]
+gui-dev = [
+    "PySide6-Essentials>=6.6",
     "pytest-qt>=4.2",
 ]
 dev = [

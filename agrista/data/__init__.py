@@ -43,7 +43,12 @@ class AgristaData:
             "dtypes": {col: str(dtype) for col, dtype in self._df.dtypes.items()},
             "null_counts": {col: int(count) for col, count in self._df.isnull().sum().items()},
             "numeric_columns": list(self._df.select_dtypes(include=[np.number]).columns),
-            "categorical_columns": list(self._df.select_dtypes(include=["object", "category"]).columns),
+            "categorical_columns": [
+                col for col in self._df.columns
+                if pd.api.types.is_string_dtype(self._df[col])
+                or isinstance(self._df[col].dtype, pd.CategoricalDtype)
+                or self._df[col].dtype == object
+            ],
         }
 
     def head(self, n: int = 5) -> pd.DataFrame:
@@ -120,6 +125,12 @@ class AgristaData:
         if self._df is None:
             raise ValueError("Veri yüklenmemiş")
         self._df.to_csv(path, index=False)
+
+    def export_excel(self, path: str, sheet_name: str = "Veri"):
+        """Veriyi Excel (.xlsx) olarak dışa aktar."""
+        if self._df is None:
+            raise ValueError("Veri yüklenmemiş")
+        self._df.to_excel(path, index=False, sheet_name=sheet_name)
 
     def __repr__(self):
         if self._df is None:

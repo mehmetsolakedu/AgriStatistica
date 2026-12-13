@@ -14,34 +14,63 @@ def pencere(qtbot):
 
 
 def _csv(tmp_path):
-    df = pd.DataFrame({"x": [1.0, 2.0, 3.0], "g": ["a", "b", "a"]})
+    df = pd.DataFrame({"x": [1.0, 2.0, 3.0, 4.0], "g": ["a", "b", "a", "b"]})
     yol = tmp_path / "veri.csv"
     df.to_csv(yol, index=False)
     return str(yol)
 
 
+def _tum_eylemler(menu):
+    sonuc = []
+    for a in menu.actions():
+        if a.menu() is not None:
+            sonuc.extend(_tum_eylemler(a.menu()))
+        elif not a.isSeparator():
+            sonuc.append(a)
+    return sonuc
+
+
 class TestMainWindow:
-    def test_menu_21_kategori(self, pencere):
+    def test_temiz_menu_cubugu_ve_sifir_planlaniyor(self, pencere):
         bar = pencere.menuBar()
         basliklar = [a.text() for a in bar.actions()]
-        assert len(basliklar) >= 23  # Dosya + Görünüm + 21 kategori
-        assert "📁 Dosya" in basliklar
-        assert "🎨 Grafikler" in basliklar
+        assert basliklar == [
+            "📁 Dosya",
+            "🗃️ Veri",
+            "🔁 Dönüşüm",
+            "📊 Analiz",
+            "🌾 Tarım Branşları",
+            "🎨 Grafikler",
+            "👁 Görünüm",
+            "❓ Yardım",
+        ]
+        # Hiçbir menüde devre dışı "(planlanıyor)" öğesi kalmamalı
+        tum_metinler = []
+        for a in bar.actions():
+            tum_metinler.extend(e.text() for e in _tum_eylemler(a.menu()))
+        assert not any("(planlanıyor)" in m for m in tum_metinler)
+        assert len(tum_metinler) >= 90
 
-    def test_kayitsiz_ogeler_devre_disi(self, pencere):
-        bar = pencere.menuBar()
-        kategori = [a.menu() for a in bar.actions()
-                    if a.text() == "📊 Betimsel İstatistikler"][0]
-        ogeler = kategori.actions()
-        kayitsiz = [o for o in ogeler if "(planlanıyor)" in o.text()]
-        assert len(kayitsiz) >= 1  # örn. Q-Q grafiği kayıtsız
-        assert all(not o.isEnabled() for o in kayitsiz)
-
-    def test_veri_acma(self, pencere, qtbot, tmp_path):
+    def test_veri_acma_ve_kaydetme(self, pencere, tmp_path):
         pencere.open_file(_csv(tmp_path))
-        assert pencere.model.rowCount() == 3
+        assert pencere.model.rowCount() == 4
         assert pencere.model.columnCount() == 2
-        assert "3 satır" in pencere.statusBar().currentMessage()
+        assert "4 satır" in pencere.statusBar().currentMessage()
+
+        csv_out = tmp_path / "kayit.csv"
+        xlsx_out = tmp_path / "kayit.xlsx"
+        pencere.save_data(str(csv_out))
+        pencere.save_data(str(xlsx_out))
+        assert csv_out.exists() and xlsx_out.exists()
+
+        # Excel yeniden açma
+        pencere.open_file(str(xlsx_out))
+        assert pencere.model.rowCount() == 4
+
+    def test_ornek_veri_seti_yukleme(self, pencere):
+        pencere.load_sample_dataset("bolunmus_parsel")
+        assert pencere.model.rowCount() == 36
+        assert "verim" in pencere.df.columns
 
     def test_veri_acma_hatali_dosya(self, pencere, tmp_path):
         with pytest.raises(ValueError):
@@ -51,38 +80,63 @@ class TestMainWindow:
         pencere.tema_uygula("koyu")
         assert "QMainWindow" in pencere.styleSheet()
         assert pencere._tema == "koyu"
+        pencere.tema_uygula("açık")
+        assert pencere._tema == "açık"
 
 
-class TestAnalizAkisi:
-    def test_bagli_ogeler_etkin(self, pencere):
-        bar = pencere.menuBar()
-        kategori = [a.menu() for a in bar.actions()
-                    if a.text() == "📊 Betimsel İstatistikler"][0]
-        adlar = {o.text() for o in kategori.actions()}
-        assert "Betimsel özet tablosu" in adlar
-        bagli = [o for o in kategori.actions()
-                 if o.text() == "Betimsel özet tablosu"][0]
-        assert bagli.isEnabled()
-
-    def test_analiz_uc_tan_uca(self, pencere, qtbot, tmp_path, monkeypatch):
+class TestAnalizVeDonusumAkisi:
+    def test_analiz_uc_tan_uca_ve_disa_aktar(self, pencere, tmp_path, monkeypatch):
         from agrista.gui.analysis_dialog import AnalysisDialog
         from agrista.gui.registry import REGISTRY
         pencere.open_file(_csv(tmp_path))
         spec = next(s for s in REGISTRY if s.key == "betimsel")
         monkeypatch.setattr(AnalysisDialog, "exec", lambda self: 1)
-        monkeypatch.setattr(AnalysisDialog, "degerler",
-                            lambda self: {"kolonlar": "x"})
+        monkeypatch.setattr(AnalysisDialog, "degerler", lambda self: {"kolonlar": "x"})
         pencere.analiz_calistir(spec)
         assert "count" in pencere.sonuc_paneli.toPlainText()
 
-    def test_verisiz_analiz_uyarisi(self, pencere, qtbot, monkeypatch):
-        from PySide6.QtWidgets import QMessageBox
+        for ext in (".txt", ".md", ".html"):
+            hedef = tmp_path / f"rapor{ext}"
+            pencere.export_results(str(hedef))
+            assert hedef.exists() and hedef.stat().st_size > 20
+
+    def test_donusum_ve_geri_al(self, pencere, tmp_path, monkeypatch):
+        from agrista.gui.analysis_dialog import AnalysisDialog
         from agrista.gui.registry import REGISTRY
-        monkeypatch.setattr(QMessageBox, "warning",
-                            staticmethod(lambda *a, **k: None))
-        spec = REGISTRY[0]
+        pencere.open_file(_csv(tmp_path))
+        spec = next(s for s in REGISTRY if s.key == "compute")
+        monkeypatch.setattr(AnalysisDialog, "exec", lambda self: 1)
+        monkeypatch.setattr(
+            AnalysisDialog, "degerler",
+            lambda self: {"yeni_sutun": "x2", "ifade": "x * 2"},
+        )
         pencere.analiz_calistir(spec)
+        assert "x2" in pencere.df.columns
+        assert pencere.geri_al_eylem.isEnabled()
+
+        pencere.undo_dataframe()
+        assert "x2" not in pencere.df.columns
+        assert not pencere.geri_al_eylem.isEnabled()
+
+    def test_verisiz_analiz_uyarisi_ve_verisiz_arac(self, pencere, monkeypatch):
+        from PySide6.QtWidgets import QMessageBox
+        from agrista.gui.analysis_dialog import AnalysisDialog
+        from agrista.gui.registry import REGISTRY
+
+        monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a, **k: None))
+        spec_veri = next(s for s in REGISTRY if s.key == "betimsel")
+        pencere.analiz_calistir(spec_veri)
         assert pencere.sonuc_paneli.toPlainText() == ""
+
+        # requires_data=False araç veri olmadan da çalışmalı
+        spec_guc = next(s for s in REGISTRY if s.key == "sample_size")
+        monkeypatch.setattr(AnalysisDialog, "exec", lambda self: 1)
+        monkeypatch.setattr(
+            AnalysisDialog, "degerler",
+            lambda self: {"fark": 1.0, "std": 2.0, "alpha": 0.05, "guc": 0.80},
+        )
+        pencere.analiz_calistir(spec_guc)
+        assert "63" in pencere.sonuc_paneli.toPlainText()
 
 
 class TestGrafikEntegrasyon:
@@ -93,31 +147,49 @@ class TestGrafikEntegrasyon:
     def test_veri_acilinca_panel_guncellenir(self, pencere, tmp_path):
         pencere.open_file(_csv(tmp_path))
         assert pencere.grafik_paneli.df is pencere.df
+        assert pencere.grafik_paneli._alan_kutulari["degisken"].count() == 2
 
 
 class TestGuncellemeMenusu:
-    def test_denetim_ag_hatasi_bilgisi(self, pencere, qtbot, monkeypatch):
+    def test_denetim_ag_hatasi_bilgisi(self, pencere, monkeypatch):
         from PySide6.QtWidgets import QMessageBox
         import agrista.gui.updater as up
         mesajlar = []
         monkeypatch.setattr(up, "check_update", lambda *a, **k: None)
-        monkeypatch.setattr(QMessageBox, "information",
-                            staticmethod(lambda ebeveyn, baslik, metin:
-                                         mesajlar.append(metin)))
+        monkeypatch.setattr(
+            QMessageBox, "information",
+            staticmethod(lambda ebeveyn, baslik, metin: mesajlar.append(metin)),
+        )
         pencere._guncelleme_denetle()
-        assert any("denetim" in m.lower() or "denetle" in m.lower()
-                   for m in mesajlar)
+        assert any("denetim" in m.lower() or "denetle" in m.lower() for m in mesajlar)
 
-    def test_denetim_yeni_surum(self, pencere, qtbot, monkeypatch):
+    def test_denetim_yeni_surum_tarayici_acar(self, pencere, monkeypatch):
+        from PySide6.QtGui import QDesktopServices
         from PySide6.QtWidgets import QMessageBox
         import agrista.gui.updater as up
-        mesajlar = []
-        monkeypatch.setattr(up, "check_update", lambda *a, **k:
-                            {"en_yeni": "9.9.9", "notes": "n",
-                             "url": {}, "platform_url": None,
-                             "guncelleme_var": True})
-        monkeypatch.setattr(QMessageBox, "information",
-                            staticmethod(lambda ebeveyn, baslik, metin:
-                                         mesajlar.append(metin)))
+
+        acilan_url = []
+        monkeypatch.setattr(
+            up, "check_update",
+            lambda *a, **k: {
+                "en_yeni": "9.9.9",
+                "notes": "yeni not",
+                "url": {},
+                "platform_url": "https://example.org/Agrista.dmg",
+                "guncelleme_var": True,
+            },
+        )
+        monkeypatch.setattr(
+            QDesktopServices, "openUrl",
+            staticmethod(lambda url: acilan_url.append(url.toString()) or True),
+        )
+
+        # İlk butonu ("İndirme Sayfasını Aç") tıklanmış gibi simüle et
+        def sahte_exec(self):
+            self._clicked = self.buttons()[0]
+            return 0
+
+        monkeypatch.setattr(QMessageBox, "exec", sahte_exec)
+        monkeypatch.setattr(QMessageBox, "clickedButton", lambda self: getattr(self, "_clicked", None))
         pencere._guncelleme_denetle()
-        assert any("9.9.9" in m for m in mesajlar)
+        assert acilan_url == ["https://example.org/Agrista.dmg"]

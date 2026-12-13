@@ -1,19 +1,33 @@
-"""Agrista GUI grafik paneli — gömülü matplotlib canvas."""
+"""Agrista GUI grafik paneli — etkileşimli denetimler + gömülü matplotlib canvas."""
 
 from __future__ import annotations
 
+import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from agrista.viz import AgristaPlotter
+from agrista.viz.themes import THEMES
 
 
 def _bar_ortalama(plotter, df, d):
     say = df.groupby(d["kategori"], observed=True)[d["deger"]].mean()
-    return plotter.bar_chart([str(k) for k in say.index], list(say.values),
-                             xlabel=d["kategori"],
-                             ylabel=f"Ortalama {d['deger']}")
+    return plotter.bar_chart(
+        [str(k) for k in say.index],
+        list(say.values),
+        xlabel=d["kategori"],
+        ylabel=f"Ortalama {d['deger']}",
+    )
 
 
 def _pasta_toplam(plotter, df, d):
@@ -21,56 +35,192 @@ def _pasta_toplam(plotter, df, d):
     return plotter.pie_chart([str(k) for k in say.index], list(say.values))
 
 
+ALAN_ETIKETLERI = {
+    "degisken": "Değişken",
+    "grup": "Grup",
+    "yanit": "Yanıt",
+    "x": "X Ekseni",
+    "y": "Y Ekseni",
+    "kategori": "Kategori",
+    "deger": "Değer",
+    "gercek": "Gerçek (0/1)",
+    "skor": "Skor",
+    "zaman": "Zaman",
+    "olay": "Olay (0/1)",
+}
+
 CHART_TYPES = {
-    "Histogram": {"alanlar": ["degisken"], "ciz":
-                  lambda p, df, d: p.histogram(df[d["degisken"]].dropna())},
-    "Kutu Grafiği": {"alanlar": ["grup", "yanit"], "ciz":
-                     lambda p, df, d: p.boxplot(df, d["grup"], d["yanit"])},
-    "Saçılım": {"alanlar": ["x", "y"], "ciz":
-                lambda p, df, d: p.scatter(df[d["x"]], df[d["y"]])},
-    "Violin": {"alanlar": ["grup", "yanit"], "ciz":
-               lambda p, df, d: p.violin_plot(df, x_col=d["grup"],
-                                              y_col=d["yanit"])},
-    "Raincloud": {"alanlar": ["grup", "yanit"], "ciz":
-                  lambda p, df, d: p.raincloud_plot(df, y_col=d["yanit"],
-                                                    group_col=d["grup"])},
-    "Ridge": {"alanlar": ["grup", "yanit"], "ciz":
-              lambda p, df, d: p.ridge_plot(df, value_col=d["yanit"],
-                                            group_col=d["grup"])},
-    "Çubuk (ortalama)": {"alanlar": ["kategori", "deger"],
-                         "ciz": _bar_ortalama},
-    "Çizgi": {"alanlar": ["x", "y"], "ciz":
-              lambda p, df, d: p.line_chart(list(df[d["x"]]),
-                                            list(df[d["y"]]))},
-    "Pasta": {"alanlar": ["kategori", "deger"], "ciz": _pasta_toplam},
-    "Q-Q": {"alanlar": ["degisken"], "ciz":
-            lambda p, df, d: p.qq_plot(df[d["degisken"]].dropna())},
-    "Korelasyon Isı Haritası": {"alanlar": [], "ciz":
-                                lambda p, df, d: p.correlation_heatmap(df)},
-    "Hata Çubuğu": {"alanlar": ["grup", "yanit"], "ciz":
-                    lambda p, df, d: p.error_bar(df, d["grup"], d["yanit"])},
+    "Histogram": {
+        "alanlar": ["degisken"],
+        "ciz": lambda p, df, d: p.histogram(df[d["degisken"]].dropna()),
+    },
+    "Kutu Grafiği": {
+        "alanlar": ["grup", "yanit"],
+        "ciz": lambda p, df, d: p.boxplot(df, d["grup"], d["yanit"]),
+    },
+    "Saçılım": {
+        "alanlar": ["x", "y"],
+        "ciz": lambda p, df, d: p.scatter(df[d["x"]], df[d["y"]]),
+    },
+    "Violin": {
+        "alanlar": ["grup", "yanit"],
+        "ciz": lambda p, df, d: p.violin_plot(df, x_col=d["grup"], y_col=d["yanit"]),
+    },
+    "Raincloud": {
+        "alanlar": ["grup", "yanit"],
+        "ciz": lambda p, df, d: p.raincloud_plot(df, y_col=d["yanit"], group_col=d["grup"]),
+    },
+    "Ridge": {
+        "alanlar": ["grup", "yanit"],
+        "ciz": lambda p, df, d: p.ridge_plot(df, value_col=d["yanit"], group_col=d["grup"]),
+    },
+    "Çubuk (ortalama)": {
+        "alanlar": ["kategori", "deger"],
+        "ciz": _bar_ortalama,
+    },
+    "Çizgi": {
+        "alanlar": ["x", "y"],
+        "ciz": lambda p, df, d: p.line_chart(list(df[d["x"]]), list(df[d["y"]])),
+    },
+    "Pasta": {
+        "alanlar": ["kategori", "deger"],
+        "ciz": _pasta_toplam,
+    },
+    "Q-Q": {
+        "alanlar": ["degisken"],
+        "ciz": lambda p, df, d: p.qq_plot(df[d["degisken"]].dropna()),
+    },
+    "Korelasyon Isı Haritası": {
+        "alanlar": [],
+        "ciz": lambda p, df, d: p.correlation_heatmap(df),
+    },
+    "Hata Çubuğu": {
+        "alanlar": ["grup", "yanit"],
+        "ciz": lambda p, df, d: p.error_bar(df, d["grup"], d["yanit"]),
+    },
+    "Hexbin Yoğunluk": {
+        "alanlar": ["x", "y"],
+        "ciz": lambda p, df, d: p.hexbin_plot(df[d["x"]], df[d["y"]]),
+    },
+    "Bland-Altman": {
+        "alanlar": ["x", "y"],
+        "ciz": lambda p, df, d: p.bland_altman_plot(df[d["x"]], df[d["y"]]),
+    },
+    "ROC Eğrisi": {
+        "alanlar": ["gercek", "skor"],
+        "ciz": lambda p, df, d: p.roc_plot(df[d["gercek"]], df[d["skor"]]),
+    },
+    "Sağkalım (KM)": {
+        "alanlar": ["zaman", "olay"],
+        "ciz": lambda p, df, d: p.survival_plot(df[d["zaman"]], df[d["olay"]]),
+    },
 }
 
 
 class ChartPanel(QWidget):
-    """Grafik tipi seçimi + gömülü canvas."""
+    """Etkileşimli grafik tipi/sütun/tema seçimi + gömülü canvas."""
 
     def __init__(self, df=None, parent=None):
         super().__init__(parent)
         self.df = df
         self.plotter = AgristaPlotter()
         self._son_figur = None
+        self._alan_kutulari: dict[str, QComboBox] = {}
 
         duzen = QVBoxLayout(self)
-        self.bilgi = QLabel("Bir grafik tipi seçin ve alanları doldurun.")
+
+        # Üst denetim çubuğu: grafik tipi + tema + butonlar
+        ust = QHBoxLayout()
+        ust.addWidget(QLabel("Grafik:"))
+        self.tip_secici = QComboBox()
+        self.tip_secici.addItems(list(CHART_TYPES.keys()))
+        self.tip_secici.currentTextChanged.connect(self._alanlari_yenile)
+        ust.addWidget(self.tip_secici, stretch=2)
+
+        ust.addWidget(QLabel("Tema:"))
+        self.tema_secici = QComboBox()
+        self.tema_secici.addItems(list(THEMES.keys()))
+        ust.addWidget(self.tema_secici, stretch=1)
+
+        self.uret_btn = QPushButton("Grafik Üret")
+        self.uret_btn.clicked.connect(self._ui_uret)
+        ust.addWidget(self.uret_btn)
+
+        self.kaydet_btn = QPushButton("Kaydet…")
+        self.kaydet_btn.setEnabled(False)
+        self.kaydet_btn.clicked.connect(self._ui_kaydet)
+        ust.addWidget(self.kaydet_btn)
+        duzen.addLayout(ust)
+
+        # Dinamik sütun seçici satırı
+        self._alan_satiri_widget = QWidget()
+        self._alan_satiri = QHBoxLayout(self._alan_satiri_widget)
+        self._alan_satiri.setContentsMargins(0, 2, 0, 2)
+        duzen.addWidget(self._alan_satiri_widget)
+
+        self.bilgi = QLabel("Bir grafik tipi seçin, sütunları belirleyin ve Grafik Üret'e tıklayın.")
         duzen.addWidget(self.bilgi)
+
         self.canvas = FigureCanvasQTAgg(Figure(figsize=(8, 5)))
         duzen.addWidget(self.canvas, stretch=1)
 
+        self._alanlari_yenile(self.tip_secici.currentText())
+
+    def _alanlari_yenile(self, tip: str):
+        while self._alan_satiri.count():
+            oge = self._alan_satiri.takeAt(0)
+            w = oge.widget()
+            if w is not None:
+                w.setParent(None)
+                w.deleteLater()
+        self._alan_kutulari.clear()
+
+        spec = CHART_TYPES.get(tip, {"alanlar": []})
+        kolonlar = [str(c) for c in self.df.columns] if self.df is not None else []
+        if not spec["alanlar"]:
+            self._alan_satiri.addWidget(QLabel("Bu grafik tüm sayısal sütunları otomatik kullanır."))
+            return
+
+        for i, alan in enumerate(spec["alanlar"]):
+            etiket = ALAN_ETIKETLERI.get(alan, alan.capitalize())
+            self._alan_satiri.addWidget(QLabel(f"{etiket}:"))
+            kutu = QComboBox()
+            kutu.addItems(kolonlar)
+            if kolonlar and i < len(kolonlar):
+                kutu.setCurrentIndex(i)
+            self._alan_satiri.addWidget(kutu, stretch=1)
+            self._alan_kutulari[alan] = kutu
+
     def set_dataframe(self, df):
         self.df = df
+        self._alanlari_yenile(self.tip_secici.currentText())
 
-    def uret(self, tip: str, degerler: dict) -> Figure:
+    def secili_degerler(self) -> dict:
+        return {alan: kutu.currentText() for alan, kutu in self._alan_kutulari.items()}
+
+    def _ui_uret(self):
+        tip = self.tip_secici.currentText()
+        try:
+            self.uret(tip, self.secili_degerler(), theme=self.tema_secici.currentText())
+        except Exception as exc:
+            QMessageBox.warning(self, "Grafik Hatası", str(exc))
+
+    def _ui_kaydet(self):
+        yol, _ = QFileDialog.getSaveFileName(
+            self,
+            "Grafiği Kaydet",
+            "agrista_grafik.png",
+            "PNG (*.png);;SVG (*.svg);;PDF (*.pdf);;HTML (*.html)",
+        )
+        if not yol:
+            return
+        try:
+            self.kaydet(yol)
+            self.bilgi.setText(f"Grafik kaydedildi: {yol}")
+        except Exception as exc:
+            QMessageBox.critical(self, "Kayıt Hatası", str(exc))
+
+    def uret(self, tip: str, degerler: dict, theme: str = None) -> Figure:
         """Grafik üretir, canvas'a çizer ve figürü döndürür."""
         if tip not in CHART_TYPES:
             raise ValueError(f"Bilinmeyen grafik tipi: {tip}")
@@ -80,15 +230,32 @@ class ChartPanel(QWidget):
         eksik = [a for a in spec["alanlar"] if not degerler.get(a)]
         if eksik:
             raise ValueError(f"Eksik alanlar: {eksik}")
+        if theme is not None and theme != self.plotter.theme:
+            self.plotter = AgristaPlotter(theme=theme)
+        eski = self._son_figur
         fig = spec["ciz"](self.plotter, self.df, degerler)
         self._son_figur = fig
+        w_px, h_px = self.canvas.width(), self.canvas.height()
+        if w_px > 120 and h_px > 120:
+            dpi = float(fig.get_dpi() or 100.0)
+            fig.set_size_inches(w_px / dpi, h_px / dpi, forward=False)
+            try:
+                fig.tight_layout()
+            except Exception:
+                pass
         self.canvas.figure = fig
         self.canvas.draw()
-        self.bilgi.setText(f"{tip} grafiği üretildi.")
+        if eski is not None and eski is not fig:
+            plt.close(eski)
+        self.kaydet_btn.setEnabled(True)
+        self.bilgi.setText(f"{tip} grafiği üretildi (tema: {self.plotter.theme}).")
         return fig
 
     def kaydet(self, path: str):
-        """Son üretilen grafiği dosyaya kaydeder."""
+        """Son üretilen grafiği dosyaya kaydeder (PNG/SVG/PDF/HTML)."""
         if self._son_figur is None:
             raise ValueError("Kaydedilecek grafik yok")
-        self.plotter.save(path, fig=self._son_figur)
+        if str(path).lower().endswith(".html"):
+            self.plotter.export_html(self._son_figur, path)
+        else:
+            self.plotter.save(path, fig=self._son_figur)

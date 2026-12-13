@@ -1,86 +1,91 @@
 # Agrista — Tarımsal İstatistik Yazılımı
 
-Agrista, tarım verilerini toplamak, analiz etmek ve görselleştirmek için tasarlanmış kapsamlı bir istatistik yazılımıdır.
+Agrista, tarım verilerini yönetmek, istatistiksel analizlerini yapmak ve yayın kalitesinde görselleştirmek için geliştirilmiş Python kütüphanesi, etkileşimli CLI ve PySide6 masaüstü uygulamasıdır.
 
 ## Özellikler
 
-- 📊 **Veri Yönetimi**: Çiftlik verileri, toprak analizi, hava durumu, ürün verimleri; sıralama, birleştirme, ağırlıklandırma, yeniden yapılandırma, karşılaştırma
-- 📈 **İstatistiksel Analiz**: Betimsel istatistik, regresyon (OLS, WLS, 2SLS, multinomial/ordinal lojistik), GLM (tek değişkenli, tekrarlı ölçümler), GEE, GLMM, ANOVA, Tukey/Duncan, parametrik olmayan testler, özel tablolar, çoklu yanıt frekansları
+- 📊 **Veri Yönetimi**: CSV, Excel (`.xlsx`/`.xls`) ve JSON yükleme/kaydetme; sıralama, birleştirme, ağırlıklandırma, yeniden yapılandırma, karşılaştırma, yinelenen vaka tespiti
+- 📈 **İstatistiksel Analiz**: Betimsel istatistik, regresyon (OLS, WLS, 2SLS, multinomial/ordinal lojistik), GLM (tek değişkenli, tekrarlı ölçümler), GEE, GLMM, ANOVA, Tukey/Duncan, parametrik olmayan testler (Mann-Whitney, Kruskal-Wallis, Wilcoxon, Friedman, K-S, Runs, Binom, Cochran Q), özel tablolar, çoklu yanıt frekansları
 - 🧮 **Karmaşık Anket Tahminleri**: Taylor doğrusallaştırması ile ağırlıklı ortalama/toplam/oran, tasarım etkisi (DEFF), anket lojistik regresyonu (PSU, tabaka, ağırlık, FPC desteği)
-- 🗂️ **Sınıflandırma ve Boyut İndirgeme**: Ayrımsama analizi, TwoStep kümeleme, k-NN, MDS, faktör analizi, uyuşum analizi
+- 🗂️ **Sınıflandırma ve Boyut İndirgeme**: Ayrımsama analizi, TwoStep kümeleme, K-Means, k-NN, MDS, faktör analizi (Varimax), PCA, uyuşum analizi
 - ⏳ **Yaşam Analizi**: Kaplan-Meier, log-rank, yaşam tabloları, Cox regresyonu
 - 🔮 **Kestirim**: Hareketli ortalama, üstel düzleştirme, Holt-Winters, mevsimsel ayrıştırma, ARIMA
 - 📣 **Doğrudan Pazarlama**: RFM segmentasyonu, kampanya testi (control vs package), prospect profilleri
-- 🌾 **Tarımsal Modeller**: Verim tahmini, büyüme modelleri (lojistik, Gompertz, monomoleküler, Wood), risk analizi
-- 📉 **Görselleştirme**: 16 grafik tipi (violin, ridge, raincloud, pair grid, orman, Bland-Altman, ROC, sağkalım, kontrol, artık, hexbin, yığılmış alan, büyüme eğrisi, eğim ve temel grafikler), 4 tema (agrista/yayın/minimal/karanlık), PNG/SVG/HTML dışa aktarım, plotly etkileşimli dashboard, auto-EDA (değişken türüne göre akıllı grafik önerisi + HTML keşif raporu)
-- 🔬 **Deneysel Tasarım**: Tarla denemeleri, RCBD/Latin kare/faktöriyel tasarımlar ve analizleri
+- 🌾 **Tarımsal Modeller**: Verim tahmini, büyüme modelleri (lojistik, Gompertz, monomoleküler, Wood), Monte Carlo risk analizi
+- 📉 **Görselleştirme**: 16+ grafik tipi (histogram, kutu, saçılım, violin, ridge, raincloud, pair grid, orman, Bland-Altman, ROC, sağkalım, kontrol, artık, hexbin, yığılmış alan, büyüme eğrisi, eğim, Q-Q/P-P, ısı haritası), 4 tema (`agrista`, `yayin`, `minimal`, `karanlik`), PNG/SVG/PDF/HTML dışa aktarım, Plotly etkileşimli dashboard, Auto-EDA
+- 🔬 **Deneysel Tasarım**: RCBD, Latin kare, faktöriyel ve **Bölünmüş Parseller (Split-Plot)** tasarım üretimi ve iki katmanlı varyans analizi + güç/örneklem boyutu hesabı
 
 ### Alt Branş Modülleri
 
 | Modül | Branş | İçerik |
 |---|---|---|
+| `agrista.experimental` | Deneysel Tasarım | RCBD, Latin kare, faktöriyel, **Bölünmüş Parseller (Split-Plot ANOVA)**, örneklem boyutu hesabı |
 | `agrista.protection` | Bitki Koruma | Probit doz-yanıt (LC50), log-logistik (GR50), Abbott etkinliği, AUDPC, hastalık ilerleme eğrileri |
 | `agrista.genetics` | Tarla Bitkileri / Islah | Yol analizi, PCA, kümeleme, Mahalanobis D², kalıtım derecesi, AMMI, GGE biplot, Finlay-Wilkinson stabilite |
 | `agrista.engineering` | Tarım Makineleri | RSM (CCD, Box-Behnken), optimum bulma, Taguchi L9, S/N oranı |
 | `agrista.animal` | Zootekni | Karışık modeller (LMM), Wood laktasyon eğrisi, laktasyon özeti |
-| `agrista.sensory` | Bahçe Bitkileri | Kendall W uyum, hedonik özet + Friedman, panel ANOVA |
-| `agrista.spatial` | Toprak Bilimi | Yarıvaryogram, mekânsal bağımlılık, IDW enterpolasyon |
-| `agrista.economics` | Tarım Ekonomisi | DEA (CCR/BCC), logit/probit benimseme modelleri, kısmi bütçe |
+| `agrista.sensory` | Bahçe Bitkileri | Kendall W uyum, hedonik özet + Friedman, panel ANOVA, Cronbach alfa |
+| `agrista.spatial` | Toprak Bilimi | Deneysel yarıvaryogram, teorik varyogram uydurma (spherical/exponential/gaussian), IDW, **Ordinary Kriging** |
+| `agrista.economics` | Tarım Ekonomisi | DEA (CCR/BCC), **Stokastik Sınır Analizi (SFA — yarı-normal MLE + Battese-Coelli etkinlik)**, logit/probit benimseme, kısmi bütçe |
 
 ## Kurulum
 
 ```bash
+# Çekirdek kütüphane + CLI
 pip install -e .
+
+# Masaüstü uygulaması (PySide6-Essentials ile hafif GUI kurulumu)
+pip install -e ".[gui]"
+
+# Geliştirme ve tam test paketi (GUI dahil)
+pip install -e ".[gui-dev,dev]"
 ```
 
-## Masaüstü Uygulaması
-
-Agrista, PySide6 tabanlı masaüstü uygulaması olarak da kullanılabilir:
+## Masaüstü Uygulaması (`agrista-gui`)
 
 ```bash
-pip install "agrista[gui]"
 agrista-gui
 ```
 
-Uygulama: 21 kategorili menü, veri tablosu görünümü, 16 bağlı analiz
-(otomatik formlar), 12 grafik tipi (gömülü canvas, tema desteği),
-uygulama içi güncelleme denetimi. macOS/Windows kurulum paketleri
-GitHub Releases'ta yayınlanır (`Agrista-<sürüm>-macOS.dmg`,
-`Agrista-<sürüm>-Setup.exe`).
+Masaüstü uygulaması özellikleri (v1.0.0):
+- **8 temiz üst menü**: `Dosya`, `Veri`, `Dönüşüm`, `Analiz`, `Tarım Branşları`, `Grafikler`, `Görünüm`, `Yardım` + hızlı araç çubuğu
+- **107 bağlı analiz, dönüşüm, veri yönetimi ve tarım branş aracı**: otomatik formlar, işaretlenebilir çoklu sütun seçici, veri dönüşümlerinde **Geri Al (Undo)** desteği
+- **Etkileşimli Grafik Paneli**: 16 grafik tipi, 4 bilimsel tema (`agrista`, `yayin`, `minimal`, `karanlik`), dinamik sütun seçiciler, PNG/SVG/PDF/HTML kayıt
+- **6 yerleşik örnek tarım veri seti**: tek tıkla açılabilir çiftlik verim, bölünmüş parsel, toprak mekânsal, bitki koruma, genotip×çevre (AMMI/GGE) ve tarım ekonomisi (SFA/DEA) verileri
+- **Dışa aktarım & raporlama**: CSV/Excel veri kaydetme, TXT/Markdown/HTML sonuç dışa aktarma, tek tıkla Plotly Dashboard ve Auto-EDA HTML raporu
+- **Açık / Koyu tema** ve uygulama içi sürüm güncelleme denetimi (tarayıcıda doğrudan indirme bağlantısı)
 
-**İndir:** [Agrista v0.4.0 Release](https://github.com/mehmetsolakedu/AgriStatistica/releases/latest)
-— macOS: `Agrista-0.4.0-macOS.dmg` (ad-hoc imzalı; ilk açılışta
-Sistem Ayarları → Gizlilik ve Güvenlik onayı gerekebilir),
-Windows: `Agrista-0.4.0-Setup.exe` (NSIS kurulumcu).
-Uygulama, "Dosya → Güncellemeleri Denetle" ile yeni sürümleri
-denetler ve indirme bağlantısını sunar.
+**Kurulum Paketleri:** [GitHub Releases](https://github.com/mehmetsolakedu/AgriStatistica/releases/latest) — macOS (`.dmg`) ve Windows (`Setup.exe`).
 
-## Kullanım
+## Python API Kullanımı
 
 ```python
 import agrista as ag
+from agrista.experimental import split_plot_anova
+from agrista.spatial import ordinary_kriging
+from agrista.economics import stochastic_frontier
 
 # Veri yükleme
 data = ag.load_csv("veriler.csv")
 
-# Betimsel istatistik
+# Betimsel istatistik ve çoklu regresyon
 print(ag.descriptive_stats(data.dataframe))
-
-# Çoklu regresyon analizi
 model = ag.multiple_regression(data.dataframe, target="verim", predictors=["sulama", "gubre"])
-print(model["r_squared"], model["coefficients"])
 
-# Branş modülleri
-from agrista.protection import audpc, probit_dose_response
-from agrista.genetics import ammi_analysis, path_analysis
-from agrista.engineering import rsm_ccd, rsm_fit, find_optimum
-from agrista.animal import mixed_model, fit_wood
+# Bölünmüş parseller (Split-Plot ANOVA)
+sp = split_plot_anova(df_tarla, "verim", "blok", "sulama", "cesit")
+
+# Toprak bilimi — Ordinary Kriging
+kr = ordinary_kriging(kx, ky, ph, gx, gy, model="spherical")
+
+# Tarım ekonomisi — Stokastik Sınır Analizi (SFA)
+sfa = stochastic_frontier(df_isletme, "cikti_tl", ["emek", "sermaye", "arazi"])
 ```
 
-Komut satırından:
+## Komut Satırı (CLI) Kullanımı
 
 ```bash
-agrista            # Etkileşimli ana menü (Premium Program tarzı kategoriler)
+agrista            # Etkileşimli 21 kategorili ana menü
 agrista menu       # Aynı menü açıkça başlatılır
 
 # Tek atımlık alt komutlar (betik/otomasyon için)
@@ -93,40 +98,21 @@ agrista ttest grup1.csv grup2.csv
 agrista paired veriler.csv --once olcum1 --sonra olcum2
 agrista corr veriler.csv --method spearman
 agrista tukey veriler.csv --yanit verim --grup uygulama
-agrista audpc hastalik.csv
-agrista dea girdi.csv cikti.csv --model BCC
 agrista glm veriler.csv --yanit verim --faktorler grup
 agrista gee panel.csv --yanit y --degiskenler x --grup isletme
 agrista glmm veriler.csv --yanit verim --sabitler gubre --grup parsel
 agrista svymean anket.csv --degisken gelir --agirlik w --psu psu
 agrista svyratio anket.csv --pay harcama --payda gelir --psu psu
 agrista svylogit anket.csv --yanit yanit --degiskenler gelir,yas --psu psu --agirlik w
+agrista audpc hastalik.csv
+agrista dea girdi.csv cikti.csv --model BCC
+agrista splitplot tarla.csv --yanit verim --blok blok --ana sulama --alt cesit
+agrista kriging toprak.csv --x coord_x --y coord_y --deger toprak_ph --model spherical
+agrista sfa isletmeler.csv --cikti cikti_tl --girdiler emek,sermaye,arazi
 agrista plot veri.csv --tip scatter --x sulama --y verim --cikti s.png
 agrista dashboard veri.csv
 agrista autoeda veri.csv
 ```
-
-Ana menü kategorileri (Premium Program menü hiyerarşisiyle birebir, 21 kategori):
-**[1] Dosya**, **[2] Betimsel İstatistikler** (özet, frekans, çapraz tablo,
-oran istatistikleri, normallik, Q-Q, P-P), **[3] Ortalamaların Karşılaştırılması**
-(tek örneklem, bağımsız, eşleştirilmiş t-testleri; ANOVA + Tukey; ortalama raporu),
-**[4] Korelasyon** (korelasyon, mesafe matrisi), **[5] Dönüşüm/Transform**
-(compute, recode, binning, rank, eksik tamamlama, zaman serisi değişkeni),
-**[6] Ölçek/Scale** (Cronbach alfa), **[7] Boyut İndirgeme** (faktör analizi +
-varimax, uyuşum analizi, MDS), **[8] Regresyon** (multinomial lojistik, ordinal
-lojistik/PLUM), **[9] Sınıflandırma** (ayrımsama, TwoStep kümeleme, k-NN),
-**[10] Kestirim/Forecasting** (Holt-Winters, mevsimsel ayrıştırma, ARIMA),
-**[11] Yaşam Analizi/Survival** (Kaplan-Meier, log-rank, yaşam tabloları, Cox),
-**[12] Kalite Kontrol** (X̄-R, Pareto), **[13] Bootstrapping**, **[14] ROC Eğrisi**,
-**[15] Loglinear**, **[16] Tablolar ve Raporlar** (özel tablolar, vaka özetleri,
-çoklu yanıt), **[17] Doğrudan Pazarlama** (RFM, kampanya testi, prospect profilleri),
-**[18] Veri Yönetimi** (sıralama, toplulaştırma, ağırlıklandırma, birleştirme,
-bölme, yineleme, devrik, yeniden yapılandırma, karşılaştırma, ölçüm düzeyi),
-**[19] Uzman Branş Modülleri** (Bitki Koruma, Tarım Ekonomisi vb.),
-**[20] Karmaşık Örneklem (Complex Samples)** (anket ortalaması/toplamı,
-anket oranı — Taylor doğrusallaştırması; anket lojistik regresyonu),
-**[21] Grafikler** (hızlı grafik, dağılım/tanı/model grafikleri,
-etkileşimli dashboard, otomatik keşif Auto-EDA).
 
 ## Lisans
 
@@ -134,5 +120,5 @@ MIT
 
 ## Araştırma Logları
 
-- [Alt Branşlara Göre İstatistiksel Yöntemler Literatür Araştırması](docs/01_ALT_BRANS_ISTATISTIK_LITERATUR_LOG.md) — Bitki koruma, tarla bitkileri, bahçe bitkileri, zootekni, tarım makineleri, toprak bilimi ve tarım ekonomisinde en çok kullanılan analizler + uygulama yol haritası.
-- [Premium Program Menü Yapısı Envanteri](docs/02_PREMIUM_PROGRAM_MENU_YAPISI_LOG.md) — Premium Program'ın 11 ana menüsü ve Analyze'ın 22 alt menüsünün tam dökümü + Agrista kapsam eşlemesi ve boşluk analizi.
+- [Alt Branşlara Göre İstatistiksel Yöntemler Literatür Araştırması](docs/01_ALT_BRANS_ISTATISTIK_LITERATUR_LOG.md)
+- [Premium Program Menü Yapısı Envanteri](docs/02_PREMIUM_PROGRAM_MENU_YAPISI_LOG.md)

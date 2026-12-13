@@ -14,6 +14,7 @@ import click
 import pandas as pd
 import numpy as np
 
+from agrista import __version__
 from agrista.models import glmm as glmm_fit
 from agrista.survey import svy_mean, svy_ratio, survey_logistic
 from agrista.viz import AgristaPlotter
@@ -22,15 +23,17 @@ from agrista.viz.auto_eda import auto_eda
 
 
 def _load_file(filepath: str, sheet: int = 0):
-    """CSV veya Excel dosyasını AgristaData olarak yükler."""
-    from agrista.data import load_csv, load_excel
-    
+    """CSV, Excel veya JSON dosyasını AgristaData olarak yükler."""
+    from agrista.data import load_csv, load_excel, load_json
+
     if filepath.endswith(".csv"):
         return load_csv(filepath)
     elif filepath.endswith((".xlsx", ".xls")):
         return load_excel(filepath, sheet_name=sheet)
+    elif filepath.endswith(".json"):
+        return load_json(filepath)
     else:
-        raise ValueError("Desteklenmeyen dosya formatı. CSV veya Excel kullanın.")
+        raise ValueError("Desteklenmeyen dosya formatı. CSV, Excel veya JSON kullanın.")
 
 
 # ---------------------------------------------------------------------------
@@ -333,7 +336,7 @@ def _print_glmm_result(result: dict):
 
 
 @click.group(invoke_without_command=True)
-@click.version_option(version="0.4.0", prog_name="Agrista")
+@click.version_option(version=__version__, prog_name="Agrista")
 @click.pass_context
 def main(ctx):
     """Agrista — Tarımsal İstatistik Yazılımı
@@ -1260,6 +1263,79 @@ def autoeda(filepath: str, cikti_dir: str):
                f"({len(res['figures'])} grafik üretildi)")
 
 
+@main.command("splitplot")
+@click.argument("filepath")
+@click.option("--yanit", required=True, help="Yanıt değişkeni sütunu")
+@click.option("--blok", required=True, help="Blok sütunu")
+@click.option("--ana", required=True, help="Ana parsel faktör sütunu")
+@click.option("--alt", required=True, help="Alt parsel faktör sütunu")
+def splitplot_cmd(filepath: str, yanit: str, blok: str, ana: str, alt: str):
+    """Bölünmüş parseller (Split-Plot) varyans analizi."""
+    from agrista.experimental import split_plot_anova
+    df = _load_file(filepath).dataframe
+    try:
+        res = split_plot_anova(df, yanit, blok, ana, alt)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    tbl = res["anova_table"]
+    click.echo(f"🌾 {res['design']} (n={res['n_obs']})")
+    click.echo(f"   Ana Parsel F={tbl['main_plot']['f_statistic']:.4f} "
+               f"(p={tbl['main_plot']['p_value']:.6f})  CV(a)={res['cv_main_plot_pct']:.2f}%")
+    click.echo(f"   Alt Parsel F={tbl['sub_plot']['f_statistic']:.4f} "
+               f"(p={tbl['sub_plot']['p_value']:.6f})  CV(b)={res['cv_sub_plot_pct']:.2f}%")
+    click.echo(f"   Etkileşim  F={tbl['interaction']['f_statistic']:.4f} "
+               f"(p={tbl['interaction']['p_value']:.6f})")
+
+
+@main.command("kriging")
+@click.argument("filepath")
+@click.option("--x", "x_col", required=True, help="X koordinat sütunu")
+@click.option("--y", "y_col", required=True, help="Y koordinat sütunu")
+@click.option("--deger", required=True, help="Toprak özelliği sütunu")
+@click.option("--model", default="spherical",
+              type=click.Choice(["spherical", "exponential", "gaussian"]))
+@click.option("--izgara", default=15, type=int, help="Izgara çözünürlüğü (N×N)")
+def kriging_cmd(filepath: str, x_col: str, y_col: str, deger: str, model: str, izgara: int):
+    """Toprak bilimi Ordinary Kriging mekânsal enterpolasyonu."""
+    from agrista.spatial import ordinary_kriging
+    df = _load_file(filepath).dataframe
+    kx = df[x_col].to_numpy(dtype=float)
+    ky = df[y_col].to_numpy(dtype=float)
+    kv = df[deger].to_numpy(dtype=float)
+    gx = np.linspace(float(np.nanmin(kx)), float(np.nanmax(kx)), max(3, izgara))
+    gy = np.linspace(float(np.nanmin(ky)), float(np.nanmax(ky)), max(3, izgara))
+    try:
+        res = ordinary_kriging(kx, ky, kv, gx, gy, model=model)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    vp = res["variogram_params"]
+    click.echo(f"🗺️ Ordinary Kriging ({model}, {izgara}×{izgara} ızgara)")
+    click.echo(f"   Nugget={vp['nugget']:.4f}  Sill={vp['sill']:.4f}  Range={vp['range']:.4f}")
+    click.echo(f"   Ortalama tahmin={res['mean_prediction']:.4f}  "
+               f"Ort. kriging varyansı={res['mean_variance']:.4f}")
+
+
+@main.command("sfa")
+@click.argument("filepath")
+@click.option("--cikti", required=True, help="Çıktı sütunu")
+@click.option("--girdiler", required=True, help="Girdi sütunları (virgülle)")
+@click.option("--no-log", is_flag=True, help="Log dönüşümü yapma (doğrusal sınır)")
+def sfa_cmd(filepath: str, cikti: str, girdiler: str, no_log: bool):
+    """Stokastik Sınır Analizi (SFA — yarı-normal üretim sınırı)."""
+    from agrista.economics import stochastic_frontier
+    df = _load_file(filepath).dataframe
+    cols = [c.strip() for c in girdiler.split(",") if c.strip()]
+    try:
+        res = stochastic_frontier(df, cikti, cols, log_transform=not no_log)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    click.echo(f"📈 {res['model']} (n={res['n_obs']}, log={res['log_transform']})")
+    click.echo(f"   Ortalama teknik etkinlik: {res['mean_efficiency']:.4f} "
+               f"(min={res['min_efficiency']:.4f}, maks={res['max_efficiency']:.4f})")
+    click.echo(f"   σ_v={res['sigma_v']:.4f}  σ_u={res['sigma_u']:.4f}  "
+               f"γ={res['gamma']:.4f}  LR p={res['lr_test_inefficiency']['p_value']:.4f}")
+
+
 # ---------------------------------------------------------------------------
 # Etkileşimli ana menü
 # ---------------------------------------------------------------------------
@@ -1280,7 +1356,7 @@ def _print_banner():
     click.echo("")
     for line in _LOGO.splitlines():
         click.secho(line, fg="green", bold=True)
-    click.secho("      ── Tarımsal İstatistik Yazılımı · v0.4.0 ──",
+    click.secho(f"      ── Tarımsal İstatistik Yazılımı · v{__version__} ──",
                 fg="yellow")
     click.echo("")
 
@@ -1672,7 +1748,12 @@ def _menu_frequencies():
     
     path = _ask_file("Veri dosyası yolu (CSV/Excel)")
     df = _load_file(path).dataframe
-    cat_cols = list(df.select_dtypes(include=["object", "category"]).columns)
+    cat_cols = [
+        c for c in df.columns
+        if pd.api.types.is_string_dtype(df[c])
+        or isinstance(df[c].dtype, pd.CategoricalDtype)
+        or df[c].dtype == object
+    ]
     col = _ask_column(df, "Frekansı alınacak sütun",
                       default=cat_cols[0] if cat_cols else None)
     _print_frequencies_result(freq_calc(df, [col]))
