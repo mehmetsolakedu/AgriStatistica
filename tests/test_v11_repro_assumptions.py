@@ -9,7 +9,6 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 import pandas as pd
-import pytest
 
 from agrista.analysis import check_parametric_assumptions
 from agrista.gui.provenance import SessionProvenance
@@ -123,46 +122,3 @@ class TestReferenceVerificationSuite:
         assert all(r["passed"] for r in rows), [r for r in rows if not r["passed"]]
         assert (tmp_path / "verification_results.json").exists()
         assert (tmp_path / "verification_table.md").exists()
-
-
-class TestGuiV11Features:
-    def test_language_toggle_provenance_and_guardrail_in_window(self, qtbot, tmp_path, monkeypatch):
-        pytest.importorskip("PySide6")
-        from agrista.gui.analysis_dialog import AnalysisDialog
-        from agrista.gui.main_window import MainWindow
-        from agrista.gui.registry import get_spec
-
-        w = MainWindow()
-        qtbot.addWidget(w)
-        w.load_sample_dataset("bolunmus_parsel")
-
-        # İngilizce geçiş
-        w.dil_uygula("en")
-        basliklar = [a.text() for a in w.menuBar().actions()]
-        assert basliklar[0] == "📁 File"
-        assert basliklar[4] == "🌾 Agricultural Sciences"
-        assert w.sekmeler.tabText(0) == "Results"
-        assert w.sekmeler.tabText(1) == "Charts"
-        assert len(w.df) == 36  # veri korunmalı
-
-        # Parametrik analiz -> assumption_guardrail İngilizce görünmeli
-        spec = get_spec("split_plot")
-        monkeypatch.setattr(AnalysisDialog, "exec", lambda self: 1)
-        monkeypatch.setattr(
-            AnalysisDialog,
-            "degerler",
-            lambda self: {"yanit": "verim", "blok": "blok", "ana_parsel": "sulama", "alt_parsel": "cesit"},
-        )
-        w.analiz_calistir(spec)
-        metin = w.sonuc_paneli.toPlainText()
-        assert "assumption_guardrail:" in metin
-        assert "Shapiro-Wilk" in metin
-
-        # Tekrarlanabilir paket dışa aktarımı
-        out = w.export_reproducible_bundle(str(tmp_path / "out_bundle"))
-        assert out["active_steps"] == 1
-        assert (tmp_path / "out_bundle" / "reproduce.py").exists()
-
-        # Türkçeye geri dönüş
-        w.dil_uygula("tr")
-        assert [a.text() for a in w.menuBar().actions()][0] == "📁 Dosya"

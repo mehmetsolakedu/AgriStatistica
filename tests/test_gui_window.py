@@ -193,3 +193,42 @@ class TestGuncellemeMenusu:
         monkeypatch.setattr(QMessageBox, "clickedButton", lambda self: getattr(self, "_clicked", None))
         pencere._guncelleme_denetle()
         assert acilan_url == ["https://example.org/Agrista.dmg"]
+
+
+class TestGuiV11Features:
+    def test_language_toggle_provenance_and_guardrail_in_window(self, pencere, tmp_path, monkeypatch):
+        from agrista.gui.analysis_dialog import AnalysisDialog
+        from agrista.gui.registry import get_spec
+
+        pencere.load_sample_dataset("bolunmus_parsel")
+
+        # İngilizce geçiş
+        pencere.dil_uygula("en")
+        basliklar = [a.text() for a in pencere.menuBar().actions()]
+        assert basliklar[0] == "📁 File"
+        assert basliklar[4] == "🌾 Agricultural Sciences"
+        assert pencere.sekmeler.tabText(0) == "Results"
+        assert pencere.sekmeler.tabText(1) == "Charts"
+        assert len(pencere.df) == 36
+
+        # Parametrik analiz -> assumption_guardrail sonuç başında ve İngilizce görünmeli
+        spec = get_spec("split_plot")
+        monkeypatch.setattr(AnalysisDialog, "exec", lambda self: 1)
+        monkeypatch.setattr(
+            AnalysisDialog,
+            "degerler",
+            lambda self: {"yanit": "verim", "blok": "blok", "ana_parsel": "sulama", "alt_parsel": "cesit"},
+        )
+        pencere.analiz_calistir(spec)
+        metin = pencere.sonuc_paneli.toPlainText()
+        assert "assumption_guardrail:" in metin
+        assert "Shapiro-Wilk" in metin
+
+        # Tekrarlanabilir paket dışa aktarımı
+        out = pencere.export_reproducible_bundle(str(tmp_path / "out_bundle"))
+        assert out["active_steps"] == 1
+        assert (tmp_path / "out_bundle" / "reproduce.py").exists()
+
+        # Türkçeye geri dönüş
+        pencere.dil_uygula("tr")
+        assert [a.text() for a in pencere.menuBar().actions()][0] == "📁 Dosya"
