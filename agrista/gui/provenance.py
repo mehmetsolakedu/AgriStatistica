@@ -1,0 +1,303 @@
+"""Agrista Click-to-Code Provenance — tekrarlanabilir oturum kaydı ve betik üretimi.
+
+GUI'de yapılan her veri yükleme (SHA-256 doğrulama özetiyle), veri dönüşümü,
+analiz ve grafik adımını kaydeder; GUI'den bağımsız çalışabilen Python betiği
+(`reproduce.py`) ve ortam/köken manifestosu (`provenance.json`) dışa aktarır.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import hashlib
+import importlib.metadata
+import json
+from pathlib import Path
+import platform
+import sys
+
+import pandas as pd
+
+from agrista import __version__
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sha256_file(path: str | Path) -> str:
+    """Bir dosyanın SHA-256 özetini hesaplar."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sha256_dataframe(df: pd.DataFrame) -> str:
+    """Bir DataFrame içeriğinin deterministik SHA-256 özetini hesaplar."""
+    payload = df.to_csv(index=False).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _pkg_version(name: str) -> str | None:
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def collect_environment() -> dict:
+    """Çalışma ortamı ve temel bilimsel paket sürümlerini toplar."""
+    return {
+        "agrista": __version__,
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "packages": {
+            pkg: _pkg_version(pkg)
+            for pkg in ("numpy", "pandas", "scipy", "statsmodels", "matplotlib", "seaborn", "plotly", "openpyxl")
+        },
+    }
+
+
+class SessionProvenance:
+    """Etkileşimli GUI oturumu için denetlenebilir köken (provenance) kaydedici."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.created_utc: str = _utc_now()
+        self.data_source: dict | None = None
+        self.steps: list[dict] = []
+
+    def record_load_file(self, path: str, df: pd.DataFrame):
+        self.reset()
+        p = Path(path).resolve()
+        self.data_source = {
+            "kind": "file",
+            "path": str(p),
+            "filename": p.name,
+            "sha256": sha256_file(p),
+            "rows": int(len(df)),
+            "cols": int(df.shape[1]),
+            "columns": [str(c) for c in df.columns],
+            "timestamp_utc": _utc_now(),
+        }
+
+    def record_load_sample(self, key: str, label: str, df: pd.DataFrame):
+        self.reset()
+        self.data_source = {
+            "kind": "sample",
+            "sample_key": key,
+            "label": label,
+            "sha256": sha256_dataframe(df),
+            "rows": int(len(df)),
+            "cols": int(df.shape[1]),
+            "columns": [str(c) for c in df.columns],
+            "timestamp_utc": _utc_now(),
+        }
+
+    def record_analysis(
+        self,
+        key: str,
+        label: str,
+        params: dict,
+        mutates_df: bool = False,
+        assumptions: dict | None = None,
+    ):
+        entry = {
+            "kind": "transform" if mutates_df else "analysis",
+            "key": key,
+            "label": label,
+            "params": dict(params),
+            "mutates_df": bool(mutates_df),
+            "active": True,
+            "timestamp_utc": _utc_now(),
+        }
+        if assumptions is not None:
+            entry["assumptions_status"] = assumptions.get("status")
+        self.steps.append(entry)
+
+    def record_chart(self, chart_type: str, params: dict, theme: str):
+        self.steps.append({
+            "kind": "chart",
+            "chart_type": chart_type,
+            "params": dict(params),
+            "theme": theme,
+            "active": True,
+            "timestamp_utc": _utc_now(),
+        })
+
+    def record_undo(self):
+        """Son aktif veri değiştiren adımı geri alındı olarak işaretler."""
+        for step in reversed(self.steps):
+            if step.get("mutates_df") and step.get("active", True):
+                step["active"] = False
+                step["undone_utc"] = _utc_now()
+                break
+
+    def active_steps(self) -> list[dict]:
+        return [s for s in self.steps if s.get("active", True)]
+
+    def to_manifest(self) -> dict:
+        return {
+            "schema": "agrista.provenance.v1",
+            "created_utc": self.created_utc,
+            "exported_utc": _utc_now(),
+            "environment": collect_environment(),
+            "data_source": self.data_source,
+            "step_count": len(self.active_steps()),
+            "steps": list(self.steps),
+        }
+
+    def to_python_script(self) -> str:
+        """GUI'den bağımsız çalışabilen Python tekrar betiği üretir."""
+        lines = [
+            "#!/usr/bin/env python3",
+            '"""Agrista Click-to-Code Reproducible Analysis Script.',
+            "",
+            f"Generated by Agrista v{__version__} at {_utc_now()}.",
+            "Requires only core `agrista` (no GUI / PySide6 dependency).",
+            '"""',
+            "",
+            "import hashlib",
+            "from pathlib import Path",
+            "import pandas as pd",
+            "from agrista.gui.registry import format_result, run_spec",
+            "",
+        ]
+
+        has_charts = any(s["kind"] == "chart" for s in self.active_steps())
+        if has_charts:
+            lines.extend([
+                "import matplotlib",
+                'matplotlib.use("Agg")',
+                "from agrista.viz import AgristaPlotter",
+                "",
+            ])
+
+        # Veri yükleme bloğu
+        if self.data_source is None:
+            lines.append("df = pd.DataFrame()")
+        elif self.data_source["kind"] == "sample":
+            key = self.data_source["sample_key"]
+            expected = self.data_source["sha256"]
+            lines.extend([
+                "from agrista.gui.sample_datasets import SAMPLE_DATASETS",
+                f"df = SAMPLE_DATASETS[{key!r}][1]()",
+                f"EXPECTED_SHA256 = {expected!r}",
+                'actual_sha = hashlib.sha256(df.to_csv(index=False).encode("utf-8")).hexdigest()',
+                'if actual_sha != EXPECTED_SHA256:',
+                '    print(f"[WARNING] Dataset checksum mismatch: {actual_sha} != {EXPECTED_SHA256}")',
+            ])
+        else:
+            fpath = self.data_source["path"]
+            expected = self.data_source["sha256"]
+            ext = Path(fpath).suffix.lower()
+            loader = "load_excel" if ext in (".xlsx", ".xls") else "load_json" if ext == ".json" else "load_csv"
+            lines.extend([
+                f"from agrista.data import {loader}",
+                f"DATA_PATH = Path({fpath!r})",
+                f"EXPECTED_SHA256 = {expected!r}",
+                "actual_sha = hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()",
+                "if actual_sha != EXPECTED_SHA256:",
+                '    print(f"[WARNING] Input file checksum mismatch: {actual_sha} != {EXPECTED_SHA256}")',
+                f"df = {loader}(str(DATA_PATH)).dataframe",
+            ])
+
+        lines.extend(["", "results = {}"])
+
+        chart_idx = 0
+        for idx, step in enumerate(self.active_steps(), start=1):
+            kind = step["kind"]
+            if kind in ("transform", "analysis"):
+                key = step["key"]
+                params = step["params"]
+                lines.append("")
+                lines.append(f"# Step {idx}: {step['label']} ({kind})")
+                if step.get("mutates_df"):
+                    lines.append(f"_res_{idx} = run_spec({key!r}, df, {params!r})")
+                    lines.append(f'df = _res_{idx}["dataframe"]')
+                    lines.append(f'results["step_{idx}_{key}"] = _res_{idx}.get("summary", {{}})')
+                else:
+                    lines.append(f'results["step_{idx}_{key}"] = run_spec({key!r}, df, {params!r})')
+                lines.append(f'print("=== Step {idx}: {step["label"]} ===")')
+                lines.append(f'print(format_result(results["step_{idx}_{key}"]))')
+            elif kind == "chart":
+                chart_idx += 1
+                tip = step["chart_type"]
+                params = step["params"]
+                theme = step["theme"]
+                lines.append("")
+                lines.append(f"# Step {idx}: Chart — {tip} (theme={theme})")
+                lines.append(f"_plotter_{chart_idx} = AgristaPlotter(theme={theme!r})")
+                lines.append(f"_fig_{chart_idx} = _render_chart(_plotter_{chart_idx}, df, {tip!r}, {params!r})")
+                lines.append(f'_plotter_{chart_idx}.save("repro_chart_{chart_idx:02d}.png", fig=_fig_{chart_idx})')
+                lines.append("AgristaPlotter.close()")
+
+        if has_charts:
+            lines.extend([
+                "",
+                "def _render_chart(p, data, tip, d):",
+                "    if tip == 'Histogram':",
+                "        return p.histogram(data[d['degisken']].dropna())",
+                "    if tip == 'Kutu Grafiği':",
+                "        return p.boxplot(data, d['grup'], d['yanit'])",
+                "    if tip == 'Saçılım':",
+                "        return p.scatter(data[d['x']], data[d['y']])",
+                "    if tip == 'Violin':",
+                "        return p.violin_plot(data, x_col=d['grup'], y_col=d['yanit'])",
+                "    if tip == 'Raincloud':",
+                "        return p.raincloud_plot(data, y_col=d['yanit'], group_col=d['grup'])",
+                "    if tip == 'Ridge':",
+                "        return p.ridge_plot(data, value_col=d['yanit'], group_col=d['grup'])",
+                "    if tip == 'Çubuk (ortalama)':",
+                "        s = data.groupby(d['kategori'], observed=True)[d['deger']].mean()",
+                "        return p.bar_chart([str(k) for k in s.index], list(s.values))",
+                "    if tip == 'Çizgi':",
+                "        return p.line_chart(list(data[d['x']]), list(data[d['y']]))",
+                "    if tip == 'Pasta':",
+                "        s = data.groupby(d['kategori'], observed=True)[d['deger']].sum()",
+                "        return p.pie_chart([str(k) for k in s.index], list(s.values))",
+                "    if tip == 'Q-Q':",
+                "        return p.qq_plot(data[d['degisken']].dropna())",
+                "    if tip == 'Korelasyon Isı Haritası':",
+                "        return p.correlation_heatmap(data)",
+                "    if tip == 'Hata Çubuğu':",
+                "        return p.error_bar(data, d['grup'], d['yanit'])",
+                "    if tip == 'Hexbin Yoğunluk':",
+                "        return p.hexbin_plot(data[d['x']], data[d['y']])",
+                "    if tip == 'Bland-Altman':",
+                "        return p.bland_altman_plot(data[d['x']], data[d['y']])",
+                "    if tip == 'ROC Eğrisi':",
+                "        return p.roc_plot(data[d['gercek']], data[d['skor']])",
+                "    if tip == 'Sağkalım (KM)':",
+                "        return p.survival_plot(data[d['zaman']], data[d['olay']])",
+                "    raise ValueError(f'Bilinmeyen grafik tipi: {tip}')",
+            ])
+            # _render_chart çağrılmadan önce tanımlansın diye yukarı taşı
+            def_idx = lines.index("def _render_chart(p, data, tip, d):")
+            helper_block = lines[def_idx:]
+            lines = lines[:def_idx]
+            insert_at = lines.index("results = {}")
+            lines = lines[:insert_at] + helper_block + [""] + lines[insert_at:]
+
+        lines.append("")
+        return "\n".join(lines)
+
+    def export_bundle(self, output_dir: str | Path) -> dict:
+        """`reproduce.py` ve `provenance.json` dosyalarını hedef klasöre yazar."""
+        hedef = Path(output_dir)
+        hedef.mkdir(parents=True, exist_ok=True)
+        script_path = hedef / "reproduce.py"
+        manifest_path = hedef / "provenance.json"
+        script_path.write_text(self.to_python_script(), encoding="utf-8")
+        manifest_path.write_text(
+            json.dumps(self.to_manifest(), indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        return {
+            "script_path": str(script_path),
+            "manifest_path": str(manifest_path),
+            "active_steps": len(self.active_steps()),
+        }

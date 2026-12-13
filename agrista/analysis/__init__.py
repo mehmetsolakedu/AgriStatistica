@@ -2334,3 +2334,6 @@ def gee_model(data: pd.DataFrame, response: str, covariates: list,
         "n_obs": int(len(work)),
         "converged": bool(fitted.converged),
     }
+
+
+from agrista.analysis.assumptions import check_parametric_assumptions  # noqa: F401

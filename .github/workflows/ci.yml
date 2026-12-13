@@ -30,7 +30,7 @@ jobs:
         run: python -m compileall -q agrista tests examples
 
       - name: Lint — flake8
-        run: python -m flake8 agrista tests packaging
+        run: python -m flake8 agrista tests packaging benchmarks
 
       - name: Unit + integration tests
         run: python -m pytest tests/ -q --cov=agrista --cov-report=term

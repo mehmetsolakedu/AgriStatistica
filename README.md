@@ -47,13 +47,23 @@ pip install -e ".[gui-dev,dev]"
 agrista-gui
 ```
 
-Masaüstü uygulaması özellikleri (v1.0.0):
-- **8 temiz üst menü**: `Dosya`, `Veri`, `Dönüşüm`, `Analiz`, `Tarım Branşları`, `Grafikler`, `Görünüm`, `Yardım` + hızlı araç çubuğu
+Masaüstü uygulaması özellikleri (v1.1.0):
+- **8 temiz üst menü & `TR / EN` dil geçişi**: `Dosya/File`, `Veri/Data`, `Dönüşüm/Transform`, `Analiz/Analyze`, `Tarım Branşları/Agricultural Sciences`, `Grafikler/Charts`, `Görünüm/View`, `Yardım/Help`
 - **107 bağlı analiz, dönüşüm, veri yönetimi ve tarım branş aracı**: otomatik formlar, işaretlenebilir çoklu sütun seçici, veri dönüşümlerinde **Geri Al (Undo)** desteği
+- **Click-to-Code Provenance (Tekrarlanabilirlik)**: GUI'deki veri yükleme (SHA-256 doğrulama özetiyle), dönüşüm, analiz ve grafik adımlarını kaydeder; tek tıkla GUI'den bağımsız çalışabilen `reproduce.py` betiği ve ortam/paket sürüm manifestosu (`provenance.json`) dışa aktarır
+- **Otomatik Varsayım Bekçisi (Assumption Guardrail)**: Parametrik testlerde (t-testleri, ANOVA, RCBD, Faktöriyel, Split-Plot, OLS) Shapiro-Wilk artık normalliği ve Levene / Breusch-Pagan varyans homojenliği denetimini otomatik ekler; ihlal durumunda uygun parametrik olmayan/sağlam eşdeğer yöntemi önerir
 - **Etkileşimli Grafik Paneli**: 16 grafik tipi, 4 bilimsel tema (`agrista`, `yayin`, `minimal`, `karanlik`), dinamik sütun seçiciler, PNG/SVG/PDF/HTML kayıt
 - **6 yerleşik örnek tarım veri seti**: tek tıkla açılabilir çiftlik verim, bölünmüş parsel, toprak mekânsal, bitki koruma, genotip×çevre (AMMI/GGE) ve tarım ekonomisi (SFA/DEA) verileri
 - **Dışa aktarım & raporlama**: CSV/Excel veri kaydetme, TXT/Markdown/HTML sonuç dışa aktarma, tek tıkla Plotly Dashboard ve Auto-EDA HTML raporu
 - **Açık / Koyu tema** ve uygulama içi sürüm güncelleme denetimi (tarayıcıda doğrudan indirme bağlantısı)
+
+### Sayısal Referans Doğrulama
+
+```bash
+python benchmarks/verify_reference.py
+```
+
+11 çekirdek tarımsal istatistik ve tekrarlanabilirlik yönteminin bağımsız analitik/referans sonuçlarıyla karşılaştırması [benchmarks/verification_table.md](benchmarks/verification_table.md) ve [benchmarks/verification_results.json](benchmarks/verification_results.json) dosyalarında üretilir.
 
 **Kurulum Paketleri:** [GitHub Releases](https://github.com/mehmetsolakedu/AgriStatistica/releases/latest) — macOS (`.dmg`) ve Windows (`Setup.exe`).
 

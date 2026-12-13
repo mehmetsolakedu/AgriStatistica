@@ -21,14 +21,18 @@ from PySide6.QtWidgets import (
 )
 
 
+from agrista.gui.i18n import t
+
+
 class AnalysisDialog(QDialog):
     """AnalysisSpec parametrelerinden üretilen girdi formu."""
 
-    def __init__(self, spec, df, parent=None):
+    def __init__(self, spec, df, parent=None, lang: str = "tr"):
         super().__init__(parent)
         self.spec = spec
         self.df = df
-        self.setWindowTitle(spec.label)
+        self._lang = lang
+        self.setWindowTitle(t(spec.label, lang))
         self.setMinimumWidth(460)
         self._alanlar = {}
         form = QFormLayout(self)
@@ -39,10 +43,10 @@ class AnalysisDialog(QDialog):
         )
         ok_btn = dugmeler.button(QDialogButtonBox.Ok)
         if ok_btn is not None:
-            ok_btn.setText("Çalıştır")
+            ok_btn.setText(t("Çalıştır", lang))
         cancel_btn = dugmeler.button(QDialogButtonBox.Cancel)
         if cancel_btn is not None:
-            cancel_btn.setText("İptal")
+            cancel_btn.setText(t("İptal", lang))
         dugmeler.accepted.connect(self.accept)
         dugmeler.rejected.connect(self.reject)
         form.addRow(dugmeler)
@@ -74,8 +78,8 @@ class AnalysisDialog(QDialog):
                 )
                 liste.addItem(oge)
             btn_satir = QHBoxLayout()
-            btn_tumu = QPushButton("Tümünü Seç")
-            btn_temizle = QPushButton("Temizle")
+            btn_tumu = QPushButton(t("Tümünü Seç", self._lang))
+            btn_temizle = QPushButton(t("Temizle", self._lang))
             btn_tumu.clicked.connect(
                 lambda: self._hepsini_isaretle(liste, Qt.Checked)
             )
