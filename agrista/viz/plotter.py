@@ -511,7 +511,8 @@ class AgristaPlotter:
             coeffs = np.polyfit(x_clean, y_clean, 1)
             poly = np.poly1d(coeffs)
             x_line = np.linspace(np.min(x_clean), np.max(x_clean), 100)
-            ax.plot(x_line, poly(x_line), "r--", linewidth=2, label=f"Regresyon (R²={np.corrcoef(x_clean, y_clean)[0,1]**2:.3f})")
+            r2 = np.corrcoef(x_clean, y_clean)[0, 1] ** 2
+            ax.plot(x_line, poly(x_line), "r--", linewidth=2, label=f"Regresyon (R²={r2:.3f})")
             ax.legend()
         
         ax.set_title(title, fontsize=14, fontweight="bold")

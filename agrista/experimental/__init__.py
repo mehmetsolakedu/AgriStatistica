@@ -110,7 +110,7 @@ class ExperimentalDesign:
         
         df = pd.DataFrame(rows)
         return {
-            "design": f"Full Factorial ({' × '.join(str(len(l)) for l in levels)})",
+            "design": f"Full Factorial ({' × '.join(str(len(lv)) for lv in levels)})",
             "n_factors": len(factor_names),
             "total_treatments": len(combinations),
             "factor_levels": factors,
