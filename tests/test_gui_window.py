@@ -253,3 +253,11 @@ class TestGuiV11Features:
         for exp in expected:
             assert exp in label_texts
             assert exp != spec.params[expected.index(exp)].label + ":"
+
+    def test_chart_panel_localizes_title_in_english(self, pencere):
+        pencere.dil_uygula("en")
+        pencere.load_sample_dataset("bolunmus_parsel")
+        fig = pencere.grafik_paneli.uret(
+            "Kutu Grafiği", {"grup": "sulama", "yanit": "verim"}, theme="yayin",
+        )
+        assert fig.axes[0].get_title() == "Boxplot"

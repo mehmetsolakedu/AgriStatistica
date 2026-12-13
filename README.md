@@ -1,134 +1,124 @@
-# Agrista — Tarımsal İstatistik Yazılımı
+# Agrista (AgriStatistica)
 
-Agrista, tarım verilerini yönetmek, istatistiksel analizlerini yapmak ve yayın kalitesinde görselleştirmek için geliştirilmiş Python kütüphanesi, etkileşimli CLI ve PySide6 masaüstü uygulamasıdır.
+[![CI](https://github.com/mehmetsolakedu/AgriStatistica/actions/workflows/ci.yml/badge.svg)](https://github.com/mehmetsolakedu/AgriStatistica/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mehmetsolakedu/AgriStatistica)](https://github.com/mehmetsolakedu/AgriStatistica/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 
-## Özellikler
+> **[Türkçe README (README.tr.md)](README.tr.md)**
 
-- 📊 **Veri Yönetimi**: CSV, Excel (`.xlsx`/`.xls`) ve JSON yükleme/kaydetme; sıralama, birleştirme, ağırlıklandırma, yeniden yapılandırma, karşılaştırma, yinelenen vaka tespiti
-- 📈 **İstatistiksel Analiz**: Betimsel istatistik, regresyon (OLS, WLS, 2SLS, multinomial/ordinal lojistik), GLM (tek değişkenli, tekrarlı ölçümler), GEE, GLMM, ANOVA, Tukey/Duncan, parametrik olmayan testler (Mann-Whitney, Kruskal-Wallis, Wilcoxon, Friedman, K-S, Runs, Binom, Cochran Q), özel tablolar, çoklu yanıt frekansları
-- 🧮 **Karmaşık Anket Tahminleri**: Taylor doğrusallaştırması ile ağırlıklı ortalama/toplam/oran, tasarım etkisi (DEFF), anket lojistik regresyonu (PSU, tabaka, ağırlık, FPC desteği)
-- 🗂️ **Sınıflandırma ve Boyut İndirgeme**: Ayrımsama analizi, TwoStep kümeleme, K-Means, k-NN, MDS, faktör analizi (Varimax), PCA, uyuşum analizi
-- ⏳ **Yaşam Analizi**: Kaplan-Meier, log-rank, yaşam tabloları, Cox regresyonu
-- 🔮 **Kestirim**: Hareketli ortalama, üstel düzleştirme, Holt-Winters, mevsimsel ayrıştırma, ARIMA
-- 📣 **Doğrudan Pazarlama**: RFM segmentasyonu, kampanya testi (control vs package), prospect profilleri
-- 🌾 **Tarımsal Modeller**: Verim tahmini, büyüme modelleri (lojistik, Gompertz, monomoleküler, Wood), Monte Carlo risk analizi
-- 📉 **Görselleştirme**: 16+ grafik tipi (histogram, kutu, saçılım, violin, ridge, raincloud, pair grid, orman, Bland-Altman, ROC, sağkalım, kontrol, artık, hexbin, yığılmış alan, büyüme eğrisi, eğim, Q-Q/P-P, ısı haritası), 4 tema (`agrista`, `yayin`, `minimal`, `karanlik`), PNG/SVG/PDF/HTML dışa aktarım, Plotly etkileşimli dashboard, Auto-EDA
-- 🔬 **Deneysel Tasarım**: RCBD, Latin kare, faktöriyel ve **Bölünmüş Parseller (Split-Plot)** tasarım üretimi ve iki katmanlı varyans analizi + güç/örneklem boyutu hesabı
+**Agrista** (Python package `agrista`, desktop executable `agrista-gui`, hosted in the `AgriStatistica` repository) is an open-source, offline-first statistical software platform for agricultural sciences. It unifies **107 registered statistical, experimental-design, geostatistical, plant-protection, breeding, and agricultural-economics procedures** across a **Python API**, an **interactive CLI**, and a **bilingual (`EN`/`TR`) PySide6 desktop GUI** with standalone macOS (`.dmg`) and Windows (`Setup.exe`) installers.
 
-### Alt Branş Modülleri
+## Key Scientific Capabilities
 
-| Modül | Branş | İçerik |
-|---|---|---|
-| `agrista.experimental` | Deneysel Tasarım | RCBD, Latin kare, faktöriyel, **Bölünmüş Parseller (Split-Plot ANOVA)**, örneklem boyutu hesabı |
-| `agrista.protection` | Bitki Koruma | Probit doz-yanıt (LC50), log-logistik (GR50), Abbott etkinliği, AUDPC, hastalık ilerleme eğrileri |
-| `agrista.genetics` | Tarla Bitkileri / Islah | Yol analizi, PCA, kümeleme, Mahalanobis D², kalıtım derecesi, AMMI, GGE biplot, Finlay-Wilkinson stabilite |
-| `agrista.engineering` | Tarım Makineleri | RSM (CCD, Box-Behnken), optimum bulma, Taguchi L9, S/N oranı |
-| `agrista.animal` | Zootekni | Karışık modeller (LMM), Wood laktasyon eğrisi, laktasyon özeti |
-| `agrista.sensory` | Bahçe Bitkileri | Kendall W uyum, hedonik özet + Friedman, panel ANOVA, Cronbach alfa |
-| `agrista.spatial` | Toprak Bilimi | Deneysel yarıvaryogram, teorik varyogram uydurma (spherical/exponential/gaussian), IDW, **Ordinary Kriging** |
-| `agrista.economics` | Tarım Ekonomisi | DEA (CCR/BCC), **Stokastik Sınır Analizi (SFA — yarı-normal MLE + Battese-Coelli etkinlik)**, logit/probit benimseme, kısmi bütçe |
+- **Click-to-Code Provenance (`agrista.gui.provenance`):** Every interactive GUI workflow (dataset loading with SHA-256 checksums, transformations, statistical analyses, and charts) is tracked in a session graph and exported with one click as a standalone, GUI-free `reproduce.py` script alongside a `provenance.json` software-environment manifest.
+- **Automatic Assumption Guardrails (`agrista.analysis.assumptions`):** Parametric tests and field-trial ANOVA routines automatically evaluate residual normality (Shapiro-Wilk) and variance homogeneity (Levene / Breusch-Pagan), surfacing diagnostic status and localized (`EN`/`TR`) recommendations for nonparametric or transformation alternatives directly above the primary output.
+- **Comprehensive Agricultural Scope (107 GUI Tools across 8 Agricultural Sub-Disciplines):**
+  - **Experimental Design & Field Trials (`agrista.experimental`):** RCBD, Latin Square, multi-factor factorial, two-stratum **Split-Plot ANOVA** (main-plot error $E_a$ and sub-plot error $E_b$), randomization layout generation, two-sample power & sample size.
+  - **Plant Protection (`agrista.protection`):** AUDPC, epidemic curve fitting (logistic/monomolecular), Probit dose-response ($LC_{50}$), log-logistic dose-response ($GR_{50}$), Abbott's efficacy.
+  - **Field Crops & Plant Breeding (`agrista.genetics`):** Path coefficient analysis, **AMMI** stability, **GGE** biplot, Finlay-Wilkinson stability, genotype clustering, Mahalanobis $D^2$.
+  - **Soil Science (`agrista.spatial`):** Empirical semivariograms, theoretical variogram fitting (spherical/exponential/gaussian), IDW, pure-NumPy/SciPy **Ordinary Kriging**.
+  - **Agricultural Economics (`agrista.economics`):** DEA (CCR/BCC), **Stochastic Frontier Analysis** (Half-Normal MLE + Battese-Coelli efficiency), technology-adoption logit/probit, partial budgeting.
+  - **Animal Science, Horticulture & Machinery (`agrista.animal`, `agrista.sensory`, `agrista.engineering`):** REML linear mixed models, Wood's lactation curve, hedonic & sensory panel ANOVA, Kendall's $W$, RSM optimization, Taguchi $S/N$ ratios.
+  - **Core Statistics, Modeling & Surveys (`agrista.analysis`, `agrista.models`, `agrista.survey`, `agrista.survival`, `agrista.forecasting`):** T-tests, ANOVA + Tukey/Duncan, GLM, GEE, GLMM, nonparametric tests, PCA/Factor/Discriminant/TwoStep clustering, Kaplan-Meier/Cox PH, ARIMA/Holt-Winters, ROC/AUC, bootstrap CI, Taylor-linearized complex survey estimation.
 
-## Kurulum
+## Desktop Interface Preview
 
+| Two-Stratum Split-Plot ANOVA + Assumption Guardrail (Yates 1935 Oats) | Interactive Publication Charts (`yayin` theme) |
+|---|---|
+| ![Agrista EN Split-Plot Guardrail](docs/screenshots/gui_en_splitplot_guardrail.png) | ![Agrista EN Charts Panel](docs/screenshots/gui_en_charts_panel.png) |
+
+| Dark Mode — Automatic Non-Normality Warning on Raw Beall (1942) OrchardSprays |
+|---|
+| ![Agrista EN Dark Mode Guardrail Warning](docs/screenshots/gui_en_dark_guardrail_warning.png) |
+
+## Installation
+
+### 1. Standalone Desktop Installers (No Python Required)
+Download the latest prebuilt installers from **[GitHub Releases](https://github.com/mehmetsolakedu/AgriStatistica/releases/latest)**:
+- **macOS:** `Agrista-1.2.0-macOS.dmg`
+- **Windows:** `Agrista-1.2.0-Setup.exe`
+
+### 2. Python Installation (API, CLI, and Desktop GUI)
 ```bash
-# Çekirdek kütüphane + CLI
-pip install -e .
+# Core library + interactive CLI
+pip install "git+https://github.com/mehmetsolakedu/AgriStatistica.git@v1.2.0"
 
-# Masaüstü uygulaması (PySide6-Essentials ile hafif GUI kurulumu)
-pip install -e ".[gui]"
+# Including the lightweight PySide6-Essentials desktop GUI
+pip install "agrista[gui] @ git+https://github.com/mehmetsolakedu/AgriStatistica.git@v1.2.0"
 
-# Geliştirme ve tam test paketi (GUI dahil)
+# Local development and full test suite
+git clone https://github.com/mehmetsolakedu/AgriStatistica.git
+cd AgriStatistica
 pip install -e ".[gui-dev,dev]"
 ```
 
-## Masaüstü Uygulaması (`agrista-gui`)
-
+Launch the desktop application or interactive CLI:
 ```bash
-agrista-gui
+agrista-gui   # Desktop GUI (switch EN / TR under View -> Language)
+agrista       # Interactive terminal menu
 ```
 
-Masaüstü uygulaması özellikleri (v1.1.0):
-- **8 temiz üst menü & `TR / EN` dil geçişi**: `Dosya/File`, `Veri/Data`, `Dönüşüm/Transform`, `Analiz/Analyze`, `Tarım Branşları/Agricultural Sciences`, `Grafikler/Charts`, `Görünüm/View`, `Yardım/Help`
-- **107 bağlı analiz, dönüşüm, veri yönetimi ve tarım branş aracı**: otomatik formlar, işaretlenebilir çoklu sütun seçici, veri dönüşümlerinde **Geri Al (Undo)** desteği
-- **Click-to-Code Provenance (Tekrarlanabilirlik)**: GUI'deki veri yükleme (SHA-256 doğrulama özetiyle), dönüşüm, analiz ve grafik adımlarını kaydeder; tek tıkla GUI'den bağımsız çalışabilen `reproduce.py` betiği ve ortam/paket sürüm manifestosu (`provenance.json`) dışa aktarır
-- **Otomatik Varsayım Bekçisi (Assumption Guardrail)**: Parametrik testlerde (t-testleri, ANOVA, RCBD, Faktöriyel, Split-Plot, OLS) Shapiro-Wilk artık normalliği ve Levene / Breusch-Pagan varyans homojenliği denetimini otomatik ekler; ihlal durumunda uygun parametrik olmayan/sağlam eşdeğer yöntemi önerir
-- **Etkileşimli Grafik Paneli**: 16 grafik tipi, 4 bilimsel tema (`agrista`, `yayin`, `minimal`, `karanlik`), dinamik sütun seçiciler, PNG/SVG/PDF/HTML kayıt
-- **6 yerleşik örnek tarım veri seti**: tek tıkla açılabilir çiftlik verim, bölünmüş parsel, toprak mekânsal, bitki koruma, genotip×çevre (AMMI/GGE) ve tarım ekonomisi (SFA/DEA) verileri
-- **Dışa aktarım & raporlama**: CSV/Excel veri kaydetme, TXT/Markdown/HTML sonuç dışa aktarma, tek tıkla Plotly Dashboard ve Auto-EDA HTML raporu
-- **Açık / Koyu tema** ve uygulama içi sürüm güncelleme denetimi (tarayıcıda doğrudan indirme bağlantısı)
-
-### Sayısal Referans Doğrulama
-
-```bash
-python benchmarks/verify_reference.py
-```
-
-11 çekirdek tarımsal istatistik ve tekrarlanabilirlik yönteminin bağımsız analitik/referans sonuçlarıyla karşılaştırması [benchmarks/verification_table.md](benchmarks/verification_table.md) ve [benchmarks/verification_results.json](benchmarks/verification_results.json) dosyalarında üretilir.
-
-**Kurulum Paketleri:** [GitHub Releases](https://github.com/mehmetsolakedu/AgriStatistica/releases/latest) — macOS (`.dmg`) ve Windows (`Setup.exe`).
-
-## Python API Kullanımı
+## Quickstart (Python API & Reproducible Provenance)
 
 ```python
-import agrista as ag
+import pandas as pd
 from agrista.experimental import split_plot_anova
-from agrista.spatial import ordinary_kriging
-from agrista.economics import stochastic_frontier
+from agrista.analysis.assumptions import check_parametric_assumptions
+from agrista.gui.provenance import SessionProvenance
 
-# Veri yükleme
-data = ag.load_csv("veriler.csv")
+df = pd.read_csv("benchmarks/datasets/yates_1935_oats.csv")
 
-# Betimsel istatistik ve çoklu regresyon
-print(ag.descriptive_stats(data.dataframe))
-model = ag.multiple_regression(data.dataframe, target="verim", predictors=["sulama", "gubre"])
+# 1. Automatic Assumption Guardrail
+guard = check_parametric_assumptions(
+    "split_plot", df,
+    {"yanit": "Y", "blok": "B", "ana_parsel": "V", "alt_parsel": "N"},
+    lang="en",
+)
+print(guard["status"], guard["recommendation"])
 
-# Bölünmüş parseller (Split-Plot ANOVA)
-sp = split_plot_anova(df_tarla, "verim", "blok", "sulama", "cesit")
+# 2. Two-Stratum Split-Plot ANOVA (matches Yates 1935 / R aov exactly)
+res = split_plot_anova(df, "Y", "B", "V", "N")
+print("Whole-plot Variety F:", round(res["anova_table"]["main_plot"]["f_statistic"], 4))
+print("Sub-plot Nitrogen F :", round(res["anova_table"]["sub_plot"]["f_statistic"], 4))
 
-# Toprak bilimi — Ordinary Kriging
-kr = ordinary_kriging(kx, ky, ph, gx, gy, model="spherical")
-
-# Tarım ekonomisi — Stokastik Sınır Analizi (SFA)
-sfa = stochastic_frontier(df_isletme, "cikti_tl", ["emek", "sermaye", "arazi"])
+# 3. Export standalone headless reproducibility bundle (reproduce.py + provenance.json)
+prov = SessionProvenance()
+prov.record_load_file("benchmarks/datasets/yates_1935_oats.csv", df)
+prov.record_analysis(
+    "split_plot", "Split-Plot ANOVA",
+    {"yanit": "Y", "blok": "B", "ana_parsel": "V", "alt_parsel": "N"},
+)
+prov.export_bundle("repro_bundle/")
 ```
 
-## Komut Satırı (CLI) Kullanımı
+## Numerical Verification & Manuscript Case Studies
+
+All 12 reference numerical benchmarks (grounded in classical agronomic experiments by Yates 1935, Immer et al. 1934, and Beall 1942, plus analytical derivations and independent `statsmodels`/`SciPy` checks) and 3 end-to-end agricultural case studies run completely offline:
 
 ```bash
-agrista            # Etkileşimli 21 kategorili ana menü
-agrista menu       # Aynı menü açıkça başlatılır
-
-# Tek atımlık alt komutlar (betik/otomasyon için)
-agrista info veriler.csv
-agrista describe veriler.csv
-agrista frequencies veriler.csv --kolonlar urun,bolge
-agrista crosstabs veriler.csv --satir grup --sutun yanit
-agrista onesample veriler.csv --kolon verim --deger 5.0
-agrista ttest grup1.csv grup2.csv
-agrista paired veriler.csv --once olcum1 --sonra olcum2
-agrista corr veriler.csv --method spearman
-agrista tukey veriler.csv --yanit verim --grup uygulama
-agrista glm veriler.csv --yanit verim --faktorler grup
-agrista gee panel.csv --yanit y --degiskenler x --grup isletme
-agrista glmm veriler.csv --yanit verim --sabitler gubre --grup parsel
-agrista svymean anket.csv --degisken gelir --agirlik w --psu psu
-agrista svyratio anket.csv --pay harcama --payda gelir --psu psu
-agrista svylogit anket.csv --yanit yanit --degiskenler gelir,yas --psu psu --agirlik w
-agrista audpc hastalik.csv
-agrista dea girdi.csv cikti.csv --model BCC
-agrista splitplot tarla.csv --yanit verim --blok blok --ana sulama --alt cesit
-agrista kriging toprak.csv --x coord_x --y coord_y --deger toprak_ph --model spherical
-agrista sfa isletmeler.csv --cikti cikti_tl --girdiler emek,sermaye,arazi
-agrista plot veri.csv --tip scatter --x sulama --y verim --cikti s.png
-agrista dashboard veri.csv
-agrista autoeda veri.csv
+python benchmarks/verify_reference.py      # 12/12 reference numerical checks
+python benchmarks/paper_case_studies.py    # 3 classical agronomic case studies
+pytest tests/ -q                           # 638 unit, GUI, and 107-adapter live tests
 ```
 
-## Lisans
+See the full numerical comparison table in [benchmarks/verification_table.md](benchmarks/verification_table.md) and the complete method catalog in [docs/METHODS.md](docs/METHODS.md).
 
-MIT
+## Citation
 
-## Araştırma Logları
+If you use Agrista in academic work, please cite it using [CITATION.cff](CITATION.cff):
 
-- [Alt Branşlara Göre İstatistiksel Yöntemler Literatür Araştırması](docs/01_ALT_BRANS_ISTATISTIK_LITERATUR_LOG.md)
-- [Premium Program Menü Yapısı Envanteri](docs/02_PREMIUM_PROGRAM_MENU_YAPISI_LOG.md)
+```bibtex
+@software{solak2026agrista,
+  author       = {Solak, Mehmet},
+  title        = {{Agrista: Reproducible Offline Desktop and Python Statistical Toolkit for Agricultural Sciences}},
+  version      = {1.2.0},
+  year         = {2026},
+  url          = {https://github.com/mehmetsolakedu/AgriStatistica},
+  license      = {MIT}
+}
+```
+
+## License
+
+Released under the [MIT License](LICENSE).

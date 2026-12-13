@@ -517,3 +517,18 @@ def test_all_107_registry_adapters_execute_cleanly():
         if not spec.mutates_df:
             txt = format_result(res)
             assert isinstance(txt, str) and len(txt.strip()) > 0
+
+
+def test_paper_case_studies_reproduce_end_to_end(tmp_path):
+    from benchmarks.paper_case_studies import run_all_case_studies
+
+    summary = run_all_case_studies(tmp_path)
+    assert (tmp_path / "case_studies_summary.json").exists()
+    c1 = summary["case_study_1_yates_split_plot"]
+    c2 = summary["case_study_2_beall_guardrail"]
+    c3 = summary["case_study_3_immer_barley_met"]
+    assert c1["assumption_guardrail"]["status"] == "OK"
+    assert c1["provenance"]["headless_replay_verified"] is True
+    assert c2["raw"]["assumption_guardrail"]["status"] == "WARNING"
+    assert c2["log_transformed"]["assumption_guardrail"]["status"] == "OK"
+    assert c3["ammi_5x12"]["ipca1_plus_2_pct"] > 70.0

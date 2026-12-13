@@ -1,4 +1,4 @@
-"""Premium Program üçüncü dalga testleri — Multinomial/Ordinal Lojistik Regresyon,
+"""Standart istatistik üçüncü dalga testleri — Multinomial/Ordinal Lojistik Regresyon,
 Discriminant Analizi, Uyuşum (Correspondence) Analizi."""
 
 import numpy as np

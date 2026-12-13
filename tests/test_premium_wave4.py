@@ -1,4 +1,4 @@
-"""Premium Program dördüncü dalga testleri — Custom Tables, Reports, Ratios,
+"""Standart istatistik dördüncü dalga testleri — Custom Tables, Reports, Ratios,
 Distances, k-NN, MDS, Multiple Response, Life Tables, Cox, Direct
 Marketing (RFM/mailing/profil) ve Data menüsü denkliği."""
 

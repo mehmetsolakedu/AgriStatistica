@@ -1,5 +1,5 @@
 """
-Agrista Quality Module — Kalite Kontrol (Premium Program: Quality Control)
+Agrista Quality Module — Kalite Kontrol (Menü: Quality Control)
 
 X̄-R kontrol grafikleri, p-grafiği (kusurlu oranı) ve Pareto analizi.
 Kontrol limiti katsayıları (A2, D3, D4) standart SPC tablolarındandır.
@@ -25,7 +25,7 @@ _SPC_CONSTANTS = {
 
 
 def xbar_r_chart(data: pd.Series | np.ndarray, subgroup_size: int = 5) -> dict:
-    """X̄-R kontrol grafiği (Premium Program: Quality Control → Control Charts).
+    """X̄-R kontrol grafiği (Menü: Quality Control → Control Charts).
 
     data sıralı üretim/ölçüm değerleri; ardışık subgroup_size'lık
     alt gruplara bölünür. X̄ grafiği limiti: x̿ ± A2·R̄,
@@ -119,7 +119,7 @@ def p_chart(defectives: pd.Series | np.ndarray,
 
 
 def pareto_analysis(categories: pd.Series | np.ndarray) -> dict:
-    """Pareto analizi (Premium Program: Quality Control → Pareto).
+    """Pareto analizi (Menü: Quality Control → Pareto).
 
     Kategoriler frekansa göre sıralanır; kümülatif yüzde ve
     %80 eşiğine göre 'kritik azınlık' (vital few) işaretlenir.
@@ -154,7 +154,7 @@ def pareto_analysis(categories: pd.Series | np.ndarray) -> dict:
 def process_capability(data: pd.Series | np.ndarray,
                        lsl: float, usl: float) -> dict:
     """Süreç yeterlilik analizi — Cp ve Cpk
-    (Premium Program: Quality Control → Process Capability Analysis).
+    (Menü: Quality Control → Process Capability Analysis).
     
     Cp  = (USL − LSL) / (6σ)
     Cpk = min(USL − μ, μ − LSL) / (3σ)

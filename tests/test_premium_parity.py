@@ -1,4 +1,4 @@
-"""Premium Program parity testleri — frequencies, crosstabs, t-test ailesi,
+"""Genişletilmiş istatistiksel testleri — frequencies, crosstabs, t-test ailesi,
 transform işlemleri, Cronbach alfa ve Q-Q plot."""
 
 import matplotlib

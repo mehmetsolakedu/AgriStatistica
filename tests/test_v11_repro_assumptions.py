@@ -114,11 +114,11 @@ class TestClickToCodeProvenance:
 
 
 class TestReferenceVerificationSuite:
-    def test_all_11_reference_checks_pass(self, tmp_path):
+    def test_all_12_reference_checks_pass(self, tmp_path):
         from benchmarks.verify_reference import run_all_verifications
 
         rows = run_all_verifications(tmp_path)
-        assert len(rows) == 11
+        assert len(rows) == 12
         assert all(r["passed"] for r in rows), [r for r in rows if not r["passed"]]
         assert (tmp_path / "verification_results.json").exists()
         assert (tmp_path / "verification_table.md").exists()

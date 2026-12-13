@@ -1,5 +1,5 @@
 """
-Agrista Marketing Module — Doğrudan Pazarlama (Premium Program: Direct Marketing)
+Agrista Marketing Module — Doğrudan Pazarlama (Menü: Direct Marketing)
 
 RFM analizi, posta/teşvik testleri (control vs package) ve aday müşteri
 profilleri. Tarımda kooperatif üyelik kampanyaları, tohum/gübre bayi
@@ -21,7 +21,7 @@ def rfm_analysis(
     reference_date: str | pd.Timestamp | None = None,
     quantiles: int = 5,
 ) -> dict:
-    """RFM analizi (Premium Program: Analyze → Direct Marketing → RFM Analysis).
+    """RFM analizi (Menü: Analyze → Direct Marketing → RFM Analysis).
 
     Recency (son işlem yakınlığı), Frequency (işlem sıklığı) ve Monetary
     (harcama) skorları kantil bazlı hesaplanır; müşteriler segmentlere
@@ -98,7 +98,7 @@ def mailing_test(
     treatment_responses: int,
     treatment_size: int,
 ) -> dict:
-    """Posta/kampanya testi (Premium Program: Direct Marketing → Control vs Package).
+    """Posta/kampanya testi (Menü: Direct Marketing → Control vs Package).
 
     Kontrol ve uygulama gruplarının yanıt oranları iki oranın z-testiyle
     karşılaştırılır; kaldırma (lift) ve fark için güven aralığı raporlanır.
@@ -150,7 +150,7 @@ def prospect_profiles(
     predictors: list[str],
     positive_value=None,
 ) -> dict:
-    """Aday profilleri (Premium Program: Direct Marketing → Prospect Profiles).
+    """Aday profilleri (Menü: Direct Marketing → Prospect Profiles).
 
     Her kategorik değişken için yanıt oranı tablosu ve genel yanıt
     oranına göre kaldırma (lift) hesaplanır; en güçlü segmentler sıralanır.
