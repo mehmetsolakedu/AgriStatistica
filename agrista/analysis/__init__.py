@@ -1462,7 +1462,7 @@ def kolmogorov_smirnov_one_sample(data: pd.Series | np.ndarray,
     if sd <= 0:
         raise ValueError("Standart sapma sıfırdan büyük olmalı")
     
-    stat_result = stats.kstest(arr, "norm", args=(mu, sd))
+    stat_result = stats.kstest(arr, stats.norm(loc=mu, scale=sd).cdf)
     
     return {
         "test": "One-Sample Kolmogorov-Smirnov",
