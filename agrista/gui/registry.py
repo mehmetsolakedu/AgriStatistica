@@ -48,7 +48,11 @@ class AnalysisSpec:
 
 
 def _kolonlar(p: dict, anahtar: str) -> list:
-    ham = p.get(anahtar) or ""
+    ham = p.get(anahtar)
+    if ham is None or ham == "":
+        return []
+    if isinstance(ham, (list, tuple)):
+        return [str(c).strip() for c in ham if str(c).strip()]
     return [c.strip() for c in str(ham).split(",") if c.strip()]
 
 
@@ -368,7 +372,10 @@ def _ks_one_sample(df, p):
 
 def _runs_test(df, p):
     from agrista.analysis import runs_test
-    return runs_test(df[p["kolon"]], cut_point=p.get("kesim", "median"))
+    s = df[p["kolon"]].dropna().astype(float)
+    kesim = p.get("kesim", "median")
+    cut = float(s.mean()) if kesim == "mean" else None
+    return runs_test(s, cut_point=cut)
 
 
 def _binomial_test(df, p):
@@ -611,9 +618,12 @@ def _roc(df, p):
 
 def _bootstrap(df, p):
     from agrista.analysis import bootstrap_statistic
+    stat_map = {"mean": np.mean, "median": np.median, "std": np.std}
+    stat_name = p.get("istatistik", "mean")
+    stat_fn = stat_map.get(stat_name, np.mean)
     return bootstrap_statistic(
         df[p["kolon"]].dropna(),
-        statistic=p.get("istatistik", "mean"),
+        statistic=stat_fn,
         n_bootstrap=int(p["tekrar"]),
         ci=float(p["guven"]),
         seed=42,
@@ -1037,7 +1047,8 @@ REGISTRY: list[AnalysisSpec] = [
     AnalysisSpec(
         "zaman_serisi_deg", M_DONUSUM, "Zaman Serisi Değişkeni Oluştur", _zaman_serisi_deg,
         [Param("kolon", "Sayısal sütun", "column"),
-         Param("islev", "Dönüşüm", "choice", default="lag", choices=("lag", "diff", "seasonal_diff", "moving_avg")),
+         Param("islev", "Dönüşüm", "choice", default="lag",
+               choices=("lag", "difference", "seasonal_difference", "moving_average")),
          Param("donem", "Dönem / gecikme", "int", default=1),
          Param("pencere", "Hareketli pencere", "int", default=3),
          Param("yeni_sutun", "Yeni sütun adı (boş = otomatik)", "text", required=False)],

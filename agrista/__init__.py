@@ -3,7 +3,7 @@ Agrista — Tarımsal İstatistik Yazılımı
 Agricultural Statistical Analysis Toolkit
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 __author__ = "Agrista Team"
 
 from agrista.data import AgristaData, load_csv, load_excel, load_json

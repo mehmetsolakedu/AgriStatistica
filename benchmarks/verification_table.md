@@ -1,4 +1,4 @@
-# Agrista v1.1.0 — Reference Numerical Verification Table
+# Agrista v1.1.1 — Reference Numerical Verification Table
 
 | Method | Reference Standard | Metric | Agrista | Reference | Max Abs Error | Status |
 |---|---|---|---:|---:|---:|:---:|

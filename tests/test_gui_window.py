@@ -232,3 +232,24 @@ class TestGuiV11Features:
         # Türkçeye geri dönüş
         pencere.dil_uygula("tr")
         assert [a.text() for a in pencere.menuBar().actions()][0] == "📁 Dosya"
+
+    def test_analysis_dialog_english_labels(self, qtbot):
+        from PySide6.QtWidgets import QLabel
+        from agrista.gui.analysis_dialog import AnalysisDialog
+        from agrista.gui.i18n import t
+        from agrista.gui.registry import get_spec
+
+        df = pd.DataFrame({
+            "verim": [10.0, 12.0, 11.5, 13.0],
+            "grup": ["A", "A", "B", "B"],
+        })
+        spec = get_spec("anova_tukey")
+        dlg = AnalysisDialog(spec, df, lang="en")
+        qtbot.addWidget(dlg)
+
+        assert dlg.windowTitle() == "One-Way ANOVA + Tukey HSD"
+        label_texts = [lbl.text() for lbl in dlg.findChildren(QLabel)]
+        expected = [t(p.label, "en") + ":" for p in spec.params]
+        for exp in expected:
+            assert exp in label_texts
+            assert exp != spec.params[expected.index(exp)].label + ":"

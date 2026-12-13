@@ -37,7 +37,7 @@ class AnalysisDialog(QDialog):
         self._alanlar = {}
         form = QFormLayout(self)
         for prm in spec.params:
-            form.addRow(prm.label + ":", self._alan_kur(prm))
+            form.addRow(t(prm.label, self._lang) + ":", self._alan_kur(prm))
         dugmeler = QDialogButtonBox(
             QDialogButtonBox.Ok | QDialogButtonBox.Cancel
         )

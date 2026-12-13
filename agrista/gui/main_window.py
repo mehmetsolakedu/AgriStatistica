@@ -320,7 +320,9 @@ class MainWindow(QMainWindow):
 
     def _veri_kaydet_dialog(self):
         if self.df.empty:
-            QMessageBox.warning(self, "Veri yok", "Kaydedilecek veri bulunamadı.")
+            QMessageBox.warning(
+                self, self._tr("Veri yok"), self._tr("Kaydedilecek veri bulunamadı.")
+            )
             return
         yol, _ = QFileDialog.getSaveFileName(
             self,
@@ -363,7 +365,9 @@ class MainWindow(QMainWindow):
         """Kayıtlı analiz/dönüşümü diyalogla çalıştırır, varsayım ve provenance kaydeder."""
         if spec.requires_data and self.df.empty:
             QMessageBox.warning(
-                self, "Veri yok", "Önce Dosya → Veri Aç ile veri yükleyin."
+                self,
+                self._tr("Veri yok"),
+                self._tr("Önce Dosya → Veri Aç ile veri yükleyin."),
             )
             return
 
@@ -378,7 +382,7 @@ class MainWindow(QMainWindow):
         try:
             sonuc = spec.run(self.df, parametreler)
         except Exception as exc:
-            QMessageBox.critical(self, "Analiz hatası", str(exc))
+            QMessageBox.critical(self, self._tr("Analiz hatası"), str(exc))
             return
 
         varsayim = check_parametric_assumptions(
@@ -425,7 +429,9 @@ class MainWindow(QMainWindow):
     def _sonuc_disa_aktar_dialog(self):
         metin = self.sonuc_paneli.toPlainText().strip()
         if not metin:
-            QMessageBox.information(self, "Sonuç yok", "Dışa aktarılacak sonuç yok.")
+            QMessageBox.information(
+                self, self._tr("Sonuç yok"), self._tr("Dışa aktarılacak sonuç yok.")
+            )
             return
         yol, _ = QFileDialog.getSaveFileName(
             self,
@@ -488,7 +494,7 @@ class MainWindow(QMainWindow):
     # -- etkileşimli dashboard & auto-eda -----------------------------
     def _dashboard_olustur_dialog(self):
         if self.df.empty:
-            QMessageBox.warning(self, "Veri yok", "Önce veri yükleyin.")
+            QMessageBox.warning(self, self._tr("Veri yok"), self._tr("Önce veri yükleyin."))
             return
         yol, _ = QFileDialog.getSaveFileName(
             self, "Etkileşimli Dashboard Kaydet", "agrista_dashboard.html", "HTML (*.html)"
@@ -505,7 +511,7 @@ class MainWindow(QMainWindow):
 
     def _autoeda_olustur_dialog(self):
         if self.df.empty:
-            QMessageBox.warning(self, "Veri yok", "Önce veri yükleyin.")
+            QMessageBox.warning(self, self._tr("Veri yok"), self._tr("Önce veri yükleyin."))
             return
         dizin = QFileDialog.getExistingDirectory(self, "Auto-EDA Çıktı Klasörü Seç")
         if not dizin:
@@ -537,27 +543,27 @@ class MainWindow(QMainWindow):
         if bilgi is None:
             QMessageBox.information(
                 self,
-                "Güncellemeler",
+                self._tr("Güncellemeler"),
                 "Güncelleme denetimi yapılamadı (ağ bağlantısı yok "
                 "veya sunucuya erişilemiyor).",
             )
         elif bilgi["guncelleme_var"]:
             indirme_url = bilgi.get("platform_url") or RELEASES_URL
             kutu = QMessageBox(self)
-            kutu.setWindowTitle("Yeni Sürüm Mevcut")
+            kutu.setWindowTitle(self._tr("Yeni Sürüm Mevcut"))
             kutu.setIcon(QMessageBox.Information)
             kutu.setText(
                 f"Yeni sürüm var: {bilgi['en_yeni']}\n\n"
                 f"{bilgi['notes']}\n\nİndirme adresi:\n{indirme_url}"
             )
-            indir_btn = kutu.addButton("İndirme Sayfasını Aç", QMessageBox.AcceptRole)
-            kutu.addButton("Kapat", QMessageBox.RejectRole)
+            indir_btn = kutu.addButton(self._tr("İndirme Sayfasını Aç"), QMessageBox.AcceptRole)
+            kutu.addButton(self._tr("Kapat"), QMessageBox.RejectRole)
             kutu.exec()
             if kutu.clickedButton() == indir_btn:
                 QDesktopServices.openUrl(QUrl(indirme_url))
         else:
             QMessageBox.information(
-                self, "Güncellemeler", f"Agrista güncel ({__version__})."
+                self, self._tr("Güncellemeler"), f"Agrista güncel ({__version__})."
             )
 
     def _hakkinda_goster(self):

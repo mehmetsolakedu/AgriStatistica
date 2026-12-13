@@ -95,50 +95,98 @@ def build_dashboard(df: pd.DataFrame, output_path: str,
     if not sayisal_kolonlar:
         raise ValueError("Dashboard için en az 1 sayısal sütun gerekli")
 
+    if target is not None and target not in df.columns:
+        raise ValueError(f"Hedef sütun bulunamadı: {target}")
+
     n_satir, n_sutun = df.shape
     eksik_oran = float(df.isna().sum().sum() / max(n_satir * n_sutun, 1))
 
+    kategori_cols = df.select_dtypes(exclude=[np.number]).columns
+    hedef_kutu = target is not None and len(kategori_cols) > 0
+
     n_hist = len(sayisal_kolonlar)
-    fig = make_subplots(rows=2, cols=max(n_hist, 2),
-                        specs=[[{"type": "xy"}] * max(n_hist, 2),
-                               [{"type": "xy"}, {"type": "table"}]
-                               + [None] * (max(n_hist, 2) - 2)],
-                        subplot_titles=tuple(sayisal_kolonlar)
-                        + ("Korelasyon", "KPI Özet"),
-                        vertical_spacing=0.18, horizontal_spacing=0.08)
+    n_cols = max(n_hist, 2)
+    specs = [
+        [{"type": "xy"}] * n_cols,
+        [{"type": "xy"}, {"type": "table"}] + [None] * (n_cols - 2),
+    ]
+    sub_titles = list(sayisal_kolonlar) + ["Korelasyon", "KPI Özet"]
+    if hedef_kutu:
+        specs.append([{"type": "xy", "colspan": n_cols}] + [None] * (n_cols - 1))
+        sub_titles.append(f"{target} ~ {kategori_cols[0]}")
+
+    fig = make_subplots(
+        rows=3 if hedef_kutu else 2,
+        cols=n_cols,
+        specs=specs,
+        subplot_titles=tuple(sub_titles),
+        vertical_spacing=0.14 if hedef_kutu else 0.18,
+        horizontal_spacing=0.08,
+    )
     n_figures = 0
     for i, kol in enumerate(sayisal_kolonlar):
-        fig.add_trace(go.Histogram(x=df[kol].dropna(), name=kol,
-                                   marker_color=RENKLER[i % len(RENKLER)],
-                                   showlegend=False),
-                      row=1, col=i + 1)
+        fig.add_trace(
+            go.Histogram(
+                x=df[kol].dropna(),
+                name=kol,
+                marker_color=RENKLER[i % len(RENKLER)],
+                showlegend=False,
+            ),
+            row=1,
+            col=i + 1,
+        )
         n_figures += 1
 
     if len(sayisal_kolonlar) >= 2:
         corr = sayisal[sayisal_kolonlar].corr()
-        fig.add_trace(go.Heatmap(z=corr.values, x=sayisal_kolonlar,
-                                 y=sayisal_kolonlar, colorscale="RdBu",
-                                 zmin=-1, zmax=1, showscale=True),
-                      row=2, col=1)
+        fig.add_trace(
+            go.Heatmap(
+                z=corr.values,
+                x=sayisal_kolonlar,
+                y=sayisal_kolonlar,
+                colorscale="RdBu",
+                zmin=-1,
+                zmax=1,
+                showscale=True,
+            ),
+            row=2,
+            col=1,
+        )
         n_figures += 1
 
-    kpi_metin = (f"Satır: {n_satir}<br>Sütun: {n_sutun}<br>"
-                 f"Eksik oranı: {eksik_oran:.2%}")
-    fig.add_trace(go.Table(header=dict(values=["Özet"]),
-                           cells=dict(values=[[kpi_metin]])),
-                  row=2, col=2)
+    kpi_metin = (
+        f"Satır: {n_satir}<br>Sütun: {n_sutun}<br>"
+        f"Eksik oranı: {eksik_oran:.2%}"
+    )
+    fig.add_trace(
+        go.Table(
+            header=dict(values=["Özet"]),
+            cells=dict(values=[[kpi_metin]]),
+        ),
+        row=2,
+        col=2,
+    )
     n_figures += 1
 
-    if target is not None:
-        if target not in df.columns:
-            raise ValueError(f"Hedef sütun bulunamadı: {target}")
-        kategori = df.select_dtypes(exclude=[np.number]).columns
-        if len(kategori) > 0:
-            fig = interactive_box(df, x=str(kategori[0]), y=target)
-            n_figures += 1
+    if hedef_kutu:
+        kat = str(kategori_cols[0])
+        for idx_g, (grup_adi, alt) in enumerate(df.groupby(kat, observed=True)):
+            fig.add_trace(
+                go.Box(
+                    y=alt[target].dropna(),
+                    name=str(grup_adi),
+                    marker_color=RENKLER[idx_g % len(RENKLER)],
+                    showlegend=False,
+                ),
+                row=3,
+                col=1,
+            )
+        n_figures += 1
 
-    fig.update_layout(title_text=title, height=760,
-                      template="plotly_white")
+    fig.update_layout(
+        title_text=title,
+        height=1020 if hedef_kutu else 760,
+        template="plotly_white",
+    )
     fig.write_html(output_path, include_plotlyjs="cdn")
-    return {"path": output_path, "n_figures": int(n_figures),
-            "n_rows": int(n_satir)}
+    return {"path": output_path, "n_figures": int(n_figures), "n_rows": int(n_satir)}

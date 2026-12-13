@@ -21,10 +21,14 @@ def compute(data: pd.DataFrame, new_column: str, expression: str) -> pd.DataFram
     """
     if not new_column or not new_column.strip():
         raise ValueError("Yeni sütun adı boş olamaz")
+    if not expression or not expression.strip():
+        raise ValueError("İfade boş olamaz")
+    if "@" in expression or "__" in expression:
+        raise ValueError("Güvenlik nedeniyle '@' veya '__' içeren ifadelere izin verilmez")
     new_column = new_column.strip()
 
     try:
-        values = data.eval(expression)
+        values = data.eval(expression, local_dict={}, global_dict={})
     except Exception as e:
         raise ValueError(f"İfade değerlendirilemedi: {e}")
 
@@ -157,11 +161,11 @@ def replace_missing(
             report[col] = 0
             continue
         if method == "mean":
-            if not np.issubdtype(result[col].dtype, np.number):
+            if not pd.api.types.is_numeric_dtype(result[col]):
                 raise ValueError(f"'mean' yöntemi '{col}' için yalnızca sayısal sütunlarda çalışır")
             result[col] = result[col].fillna(result[col].mean())
         elif method == "median":
-            if not np.issubdtype(result[col].dtype, np.number):
+            if not pd.api.types.is_numeric_dtype(result[col]):
                 raise ValueError(f"'median' yöntemi '{col}' için yalnızca sayısal sütunlarda çalışır")
             result[col] = result[col].fillna(result[col].median())
         elif method == "ffill":

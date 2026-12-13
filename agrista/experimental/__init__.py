@@ -205,23 +205,28 @@ class FieldTrialAnalyzer:
         }
     
     def Duncan_test(self, response_col: str, treatment_col: str, alpha: float = 0.05) -> dict:
-        """Duncan çoklu karşılaştırma testi (yaklaşık)."""
+        """Duncan çoklu aralık testi (studentized range tabanlı)."""
+        from agrista.analysis import posthoc_duncan
+
+        duncan = posthoc_duncan(
+            self.data, response_col, treatment_col, alpha=alpha,
+        )
         groups = {}
         for name, group in self.data.groupby(treatment_col):
-            values = group[response_col].values
+            values = group[response_col].dropna().to_numpy(dtype=float)
+            if len(values) == 0:
+                continue
             groups[name] = {
                 "mean": float(np.mean(values)),
                 "variance": float(np.var(values, ddof=1)) if len(values) > 1 else 0.0,
                 "n": int(len(values)),
+                "group": duncan["group_labels"].get(str(name), "-"),
             }
-        
-        # Ortalama sıralama
+
         sorted_means = sorted(groups.items(), key=lambda x: x[1]["mean"], reverse=True)
-        
-        return {
-            "sorted_treatments": [(name, stats_) for name, stats_ in sorted_means],
-            "alpha": alpha,
-        }
+        result = dict(duncan)
+        result["sorted_treatments"] = [(name, stats_) for name, stats_ in sorted_means]
+        return result
 
 
 def _partial_f_test(df: pd.DataFrame, response_col: str, factor_cols: list, target_factor: str) -> dict:
