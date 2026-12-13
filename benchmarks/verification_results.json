@@ -1,5 +1,5 @@
 {
-  "agrista_version": "1.1.0",
+  "agrista_version": "1.1.1",
   "checks": [
     {
       "method": "Split-Plot ANOVA (Two-Stratum)",

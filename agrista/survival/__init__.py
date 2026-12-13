@@ -213,7 +213,7 @@ def cox_regression(
     if X.ndim == 1:
         X = X.reshape(-1, 1)
 
-    mask = ~(np.isnan(t) | np.isnan(e) | np.isnan(X).any(axis=1))
+    mask = np.isfinite(t) & np.isfinite(e) & np.isfinite(X).all(axis=1)
     t, e, X = t[mask], e[mask], X[mask]
     n, p = X.shape
     if n < 10:
@@ -250,17 +250,35 @@ def cox_regression(
         return -ll, -grad, -hess
 
     beta = np.zeros(p)
+    converged = False
     for _ in range(max_iter):
-        _, grad, hess = _neg_partial(beta)
+        neg_ll, grad, hess = _neg_partial(beta)
+        if not np.isfinite(neg_ll):
+            break
         try:
             step = np.linalg.solve(hess, grad)
         except np.linalg.LinAlgError:
             break
-        beta_new = beta - step
-        if np.all(np.abs(step) < 1e-8):
-            beta = beta_new
+        if not np.all(np.isfinite(step)):
             break
-        beta = beta_new
+        max_step = float(np.max(np.abs(step)))
+        scaled_step = step * (5.0 / max_step) if max_step > 5.0 else step
+        alpha_step = 1.0
+        beta_cand = beta
+        accepted = False
+        for _ in range(25):
+            beta_cand = beta - alpha_step * scaled_step
+            cand_neg_ll, _, _ = _neg_partial(beta_cand)
+            if np.isfinite(cand_neg_ll) and cand_neg_ll <= neg_ll + 1e-12:
+                accepted = True
+                break
+            alpha_step *= 0.5
+        if not accepted:
+            break
+        beta = beta_cand
+        if np.all(np.abs(step) < 1e-8):
+            converged = True
+            break
 
     neg_ll, _, hess = _neg_partial(beta)
     try:
@@ -308,5 +326,6 @@ def cox_regression(
         "concordance_index": float(c_index),
         "n_events": int(e.sum()),
         "n": int(n),
+        "converged": bool(converged),
         "significant_at_005": bool(lr_p < 0.05),
     }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import platform
 import re
+import urllib.parse
 import urllib.request
 
 DEFAULT_URL = ("https://github.com/mehmetsolakedu/AgriStatistica/"
@@ -42,7 +43,10 @@ def build_update_info(payload: dict, current: str) -> dict:
 
 
 def fetch_latest(url: str, timeout: float = 5.0) -> dict:
-    """latest.json indirir (stdlib urllib)."""
+    """latest.json indirir (stdlib urllib, yalnızca http/https)."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"Desteklenmeyen URL şeması: {parsed.scheme or url}")
     with urllib.request.urlopen(url, timeout=timeout) as yanit:
         return json.loads(yanit.read().decode("utf-8"))
 

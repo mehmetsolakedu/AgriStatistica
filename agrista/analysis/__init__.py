@@ -111,7 +111,7 @@ def one_sample_t_test(data: pd.Series | list | np.ndarray, test_value: float = 0
     farklı mı diye sınar.
     """
     arr = np.asarray(data, dtype=float).flatten()
-    arr = arr[~np.isnan(arr)]
+    arr = arr[np.isfinite(arr)]
     if len(arr) < 2:
         raise ValueError("En az 2 geçerli veri gerekli")
     
@@ -151,7 +151,7 @@ def paired_t_test(data1: pd.Series | list, data2: pd.Series | list) -> dict:
     if len(d1) != len(d2):
         raise ValueError("Eşleştirilmiş test için iki dizinin uzunluğu eşit olmalı")
     
-    mask = ~(np.isnan(d1) | np.isnan(d2))
+    mask = np.isfinite(d1) & np.isfinite(d2)
     d1, d2 = d1[mask], d2[mask]
     if len(d1) < 2:
         raise ValueError("En az 2 geçerli eşleşme gerekli")
@@ -185,8 +185,8 @@ def t_test(data1: pd.Series | list, data2: pd.Series | list, alternative: str = 
     d1 = np.asarray(data1, dtype=float) if not isinstance(data1, np.ndarray) else data1
     d2 = np.asarray(data2, dtype=float) if not isinstance(data2, np.ndarray) else data2
     
-    d1 = d1[~np.isnan(d1)]
-    d2 = d2[~np.isnan(d2)]
+    d1 = d1[np.isfinite(d1)]
+    d2 = d2[np.isfinite(d2)]
     
     if len(d1) < 2 or len(d2) < 2:
         raise ValueError("Her iki grupta en az 2 geçerli veri olmalı")
@@ -227,7 +227,7 @@ def anova_one_way(*groups: pd.Series | list) -> dict:
     data_arrays = []
     for g in groups:
         arr = np.asarray(g, dtype=float) if not isinstance(g, np.ndarray) else g
-        arr = arr[~np.isnan(arr)]
+        arr = arr[np.isfinite(arr)]
         if len(arr) < 1:
             raise ValueError("Her grupta en az 1 geçerli veri olmalı")
         data_arrays.append(arr)
@@ -259,8 +259,8 @@ def linear_regression(x: pd.Series | np.ndarray, y: pd.Series | np.ndarray) -> d
     x = np.asarray(x, dtype=float).flatten()
     y = np.asarray(y, dtype=float).flatten()
     
-    # Null değerleri çıkar
-    mask = ~(np.isnan(x) | np.isnan(y))
+    # Null ve sonsuz değerleri çıkar
+    mask = np.isfinite(x) & np.isfinite(y)
     x = x[mask]
     y = y[mask]
     
@@ -546,7 +546,7 @@ def posthoc_duncan(data: pd.DataFrame, response_col: str, group_col: str, alpha:
 def normality_test(data: pd.Series | list | np.ndarray, alpha: float = 0.05) -> dict:
     """Shapiro-Wilk normallik testi."""
     arr = np.asarray(data, dtype=float).flatten()
-    arr = arr[~np.isnan(arr)]
+    arr = arr[np.isfinite(arr)]
     if len(arr) < 3:
         raise ValueError("Shapiro-Wilk için en az 3 geçerli veri gerekli")
     
@@ -646,7 +646,7 @@ def wilcoxon_test(data1, data2) -> dict:
     d2 = np.asarray(data2, dtype=float).flatten()
     if len(d1) != len(d2):
         raise ValueError("Eşleştirilmiş test için grup uzunlukları eşit olmalı")
-    mask = ~(np.isnan(d1) | np.isnan(d2))
+    mask = np.isfinite(d1) & np.isfinite(d2)
     d1, d2 = d1[mask], d2[mask]
     diffs = d1 - d2
     diffs = diffs[diffs != 0]
@@ -813,31 +813,35 @@ def roc_curve(actual: pd.Series | np.ndarray,
     """
     a = np.asarray(actual, dtype=float).flatten()
     p = np.asarray(predicted, dtype=float).flatten()
-    mask = ~(np.isnan(a) | np.isnan(p))
+    mask = np.isfinite(a) & np.isfinite(p)
     a, p = a[mask], p[mask]
     if len(a) < 4:
         raise ValueError("ROC için en az 4 geçerli gözlem gerekli")
     if not np.isin(a, [0, 1]).all():
         raise ValueError("actual yalnızca 0/1 değerleri alabilir")
-    
+
     n_pos = int((a == 1).sum())
     n_neg = int((a == 0).sum())
     if n_pos == 0 or n_neg == 0:
         raise ValueError("Her iki sınıf da örnek içermeli")
-    
+
     order = np.argsort(-p, kind="stable")
     a_sorted = a[order]
     p_sorted = p[order]
-    
-    tp = np.cumsum(a_sorted == 1)
-    fp = np.cumsum(a_sorted == 0)
+
+    # Bağlı (eşit) skorları tek eşik adımında grupla (Fawcett, 2006)
+    distinct = np.where(np.diff(p_sorted) != 0)[0]
+    threshold_idxs = np.r_[distinct, len(p_sorted) - 1]
+
+    tp = np.cumsum(a_sorted == 1)[threshold_idxs]
+    fp = np.cumsum(a_sorted == 0)[threshold_idxs]
     tpr = tp / n_pos
     fpr = fp / n_neg
-    
+
     # (0,0) başlangıç noktası
     tpr = np.concatenate([[0.0], tpr])
     fpr = np.concatenate([[0.0], fpr])
-    thresholds = np.concatenate([[p_sorted[0] + 1.0], p_sorted])
+    thresholds = np.concatenate([[p_sorted[0] + 1.0], p_sorted[threshold_idxs]])
     
     auc = float(np.trapezoid(tpr, fpr) if hasattr(np, "trapezoid")
                 else np.trapz(tpr, fpr))
@@ -886,7 +890,7 @@ def bootstrap_statistic(
         raise ValueError("ci (0, 1) aralığında olmalı")
     
     arr = np.asarray(data, dtype=float).flatten()
-    arr = arr[~np.isnan(arr)]
+    arr = arr[np.isfinite(arr)]
     if len(arr) < 3:
         raise ValueError("Bootstrap için en az 3 geçerli gözlem gerekli")
     
@@ -1405,7 +1409,7 @@ def runs_test(data: pd.Series | np.ndarray, cut_point: Optional[float] = None) -
     rastgeleliğini sınar.
     """
     arr = np.asarray(data, dtype=float).flatten()
-    arr = arr[~np.isnan(arr)]
+    arr = arr[np.isfinite(arr)]
     if len(arr) < 4:
         raise ValueError("Koşu testi için en az 4 gözlem gerekli")
     
@@ -1449,7 +1453,7 @@ def kolmogorov_smirnov_one_sample(data: pd.Series | np.ndarray,
     örneklem ortalaması/ss kullanılır (Premium Program davranışı).
     """
     arr = np.asarray(data, dtype=float).flatten()
-    arr = arr[~np.isnan(arr)]
+    arr = arr[np.isfinite(arr)]
     if len(arr) < 5:
         raise ValueError("K-S testi için en az 5 gözlem gerekli")
     
@@ -2058,45 +2062,48 @@ def twostep_cluster(
     sd[sd == 0] = 1.0
     X_std = (X - X.mean(axis=0)) / sd
 
+    import inspect
+
     p = len(columns)
-    # kmeans2'nin '++' başlatması numpy küresel rastgele durumunu kullanır;
-    # tohumlanabilirlik için durum geçici olarak sabitlenir
-    old_state = np.random.get_state()
-    if seed is not None:
-        np.random.seed(seed)
+    rng = np.random.default_rng(seed)
+    kmeans2_params = inspect.signature(kmeans2).parameters
+    use_rng_kw = "rng" in kmeans2_params
     bic_values = {}
     fitted = {}
     n_restarts = 5
-    try:
-        for k in range(1, max_clusters + 1):
-            best_sse, best_labels, best_centroids = np.inf, None, None
-            if k == 1:
-                best_labels = np.zeros(n, dtype=int)
-                best_centroids = X_std.mean(axis=0, keepdims=True)
-                best_sse = float(((X_std - best_centroids[best_labels]) ** 2).sum())
-            else:
-                for _ in range(n_restarts):
-                    centroids, labels = kmeans2(X_std, k, minit="++")
-                    sse = float(((X_std - centroids[labels]) ** 2).sum())
-                    if sse < best_sse:
-                        best_sse, best_labels, best_centroids = sse, labels, centroids
-            variance = max(best_sse / (max(n - k, 1) * p), 1e-12)
-            # K-ortalamalar BIC'si: Gauss karışımı log-olabilirliği
-            # (karışım oranları dahil) + parametre cezası
-            log_likelihood = 0.0
-            for k_ in range(k):
-                n_j = float((best_labels == k_).sum())
-                if n_j == 0:
-                    continue
-                log_likelihood += (n_j * np.log(n_j / n)
-                                   - n_j * p / 2 * np.log(2 * np.pi * variance)
-                                   - (n_j - 1) * p / 2)
-            n_params = k * (p + 1) - 1
-            bic = -2 * log_likelihood + n_params * np.log(n)
-            bic_values[int(k)] = float(bic)
-            fitted[int(k)] = (best_labels, best_centroids)
-    finally:
-        np.random.set_state(old_state)
+    for k in range(1, max_clusters + 1):
+        best_sse, best_labels, best_centroids = np.inf, None, None
+        if k == 1:
+            best_labels = np.zeros(n, dtype=int)
+            best_centroids = X_std.mean(axis=0, keepdims=True)
+            best_sse = float(((X_std - best_centroids[best_labels]) ** 2).sum())
+        else:
+            for _ in range(n_restarts):
+                if use_rng_kw:
+                    centroids, labels = kmeans2(X_std, k, minit="++", rng=rng)
+                else:
+                    centroids, labels = kmeans2(
+                        X_std, k, minit="++",
+                        seed=int(rng.integers(0, 2**31 - 1)),
+                    )
+                sse = float(((X_std - centroids[labels]) ** 2).sum())
+                if sse < best_sse:
+                    best_sse, best_labels, best_centroids = sse, labels, centroids
+        variance = max(best_sse / (max(n - k, 1) * p), 1e-12)
+        # K-ortalamalar BIC'si: Gauss karışımı log-olabilirliği
+        # (karışım oranları dahil) + parametre cezası
+        log_likelihood = 0.0
+        for k_ in range(k):
+            n_j = float((best_labels == k_).sum())
+            if n_j == 0:
+                continue
+            log_likelihood += (n_j * np.log(n_j / n)
+                               - n_j * p / 2 * np.log(2 * np.pi * variance)
+                               - (n_j - 1) * p / 2)
+        n_params = k * (p + 1) - 1
+        bic = -2 * log_likelihood + n_params * np.log(n)
+        bic_values[int(k)] = float(bic)
+        fitted[int(k)] = (best_labels, best_centroids)
 
     best_k = min(bic_values, key=lambda k_: bic_values[k_])
     labels, centroids = fitted[best_k]

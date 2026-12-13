@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Agrista: Reproducible Offline Desktop and Python Statistical Toolkit for Agricultural Sciences"
+message: "If you use this software in your research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Solak
+    given-names: Mehmet
+repository-code: "https://github.com/mehmetsolakedu/AgriStatistica"
+url: "https://github.com/mehmetsolakedu/AgriStatistica"
+license: MIT
+version: "1.1.1"
+date-released: "2026-12-13"
+keywords:
+  - agriculture
+  - agronomy
+  - statistics
+  - reproducibility
+  - provenance
+  - split-plot
+  - geostatistics
+  - python
+  - pyside6
