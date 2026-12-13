@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from agrista.gui.i18n import t
 from agrista.viz import AgristaPlotter
 from agrista.viz.themes import THEMES
 
@@ -120,53 +121,82 @@ CHART_TYPES = {
 class ChartPanel(QWidget):
     """Etkileşimli grafik tipi/sütun/tema seçimi + gömülü canvas."""
 
-    def __init__(self, df=None, parent=None):
+    def __init__(self, df=None, parent=None, lang: str = "tr", on_chart_generated=None):
         super().__init__(parent)
         self.df = df
+        self._lang = lang
+        self._on_chart_generated = on_chart_generated
         self.plotter = AgristaPlotter()
         self._son_figur = None
         self._alan_kutulari: dict[str, QComboBox] = {}
 
         duzen = QVBoxLayout(self)
 
-        # Üst denetim çubuğu: grafik tipi + tema + butonlar
         ust = QHBoxLayout()
-        ust.addWidget(QLabel("Grafik:"))
+        self._grafik_lbl = QLabel(t("Grafik:", lang))
+        ust.addWidget(self._grafik_lbl)
         self.tip_secici = QComboBox()
-        self.tip_secici.addItems(list(CHART_TYPES.keys()))
-        self.tip_secici.currentTextChanged.connect(self._alanlari_yenile)
+        self._tipleri_doldur()
+        self.tip_secici.currentIndexChanged.connect(self._alanlari_yenile)
         ust.addWidget(self.tip_secici, stretch=2)
 
-        ust.addWidget(QLabel("Tema:"))
+        self._tema_lbl = QLabel(t("Tema:", lang))
+        ust.addWidget(self._tema_lbl)
         self.tema_secici = QComboBox()
         self.tema_secici.addItems(list(THEMES.keys()))
         ust.addWidget(self.tema_secici, stretch=1)
 
-        self.uret_btn = QPushButton("Grafik Üret")
+        self.uret_btn = QPushButton(t("Grafik Üret", lang))
         self.uret_btn.clicked.connect(self._ui_uret)
         ust.addWidget(self.uret_btn)
 
-        self.kaydet_btn = QPushButton("Kaydet…")
+        self.kaydet_btn = QPushButton(t("Kaydet…", lang))
         self.kaydet_btn.setEnabled(False)
         self.kaydet_btn.clicked.connect(self._ui_kaydet)
         ust.addWidget(self.kaydet_btn)
         duzen.addLayout(ust)
 
-        # Dinamik sütun seçici satırı
         self._alan_satiri_widget = QWidget()
         self._alan_satiri = QHBoxLayout(self._alan_satiri_widget)
         self._alan_satiri.setContentsMargins(0, 2, 0, 2)
         duzen.addWidget(self._alan_satiri_widget)
 
-        self.bilgi = QLabel("Bir grafik tipi seçin, sütunları belirleyin ve Grafik Üret'e tıklayın.")
+        self.bilgi = QLabel(
+            t("Bir grafik tipi seçin, sütunları belirleyin ve Grafik Üret'e tıklayın.", lang)
+        )
         duzen.addWidget(self.bilgi)
 
         self.canvas = FigureCanvasQTAgg(Figure(figsize=(8, 5)))
         duzen.addWidget(self.canvas, stretch=1)
 
-        self._alanlari_yenile(self.tip_secici.currentText())
+        self._alanlari_yenile()
 
-    def _alanlari_yenile(self, tip: str):
+    def _tipleri_doldur(self):
+        secili = self.aktif_tip() if self.tip_secici.count() else None
+        self.tip_secici.blockSignals(True)
+        self.tip_secici.clear()
+        for key in CHART_TYPES:
+            self.tip_secici.addItem(t(key, self._lang), key)
+        if secili:
+            idx = self.tip_secici.findData(secili)
+            if idx >= 0:
+                self.tip_secici.setCurrentIndex(idx)
+        self.tip_secici.blockSignals(False)
+
+    def aktif_tip(self) -> str:
+        veri = self.tip_secici.currentData()
+        return veri if veri in CHART_TYPES else self.tip_secici.currentText()
+
+    def set_language(self, lang: str):
+        self._lang = lang
+        self._grafik_lbl.setText(t("Grafik:", lang))
+        self._tema_lbl.setText(t("Tema:", lang))
+        self.uret_btn.setText(t("Grafik Üret", lang))
+        self.kaydet_btn.setText(t("Kaydet…", lang))
+        self._tipleri_doldur()
+        self._alanlari_yenile()
+
+    def _alanlari_yenile(self, *_args):
         while self._alan_satiri.count():
             oge = self._alan_satiri.takeAt(0)
             w = oge.widget()
@@ -175,14 +205,17 @@ class ChartPanel(QWidget):
                 w.deleteLater()
         self._alan_kutulari.clear()
 
+        tip = self.aktif_tip()
         spec = CHART_TYPES.get(tip, {"alanlar": []})
         kolonlar = [str(c) for c in self.df.columns] if self.df is not None else []
         if not spec["alanlar"]:
-            self._alan_satiri.addWidget(QLabel("Bu grafik tüm sayısal sütunları otomatik kullanır."))
+            self._alan_satiri.addWidget(
+                QLabel(t("Bu grafik tüm sayısal sütunları otomatik kullanır.", self._lang))
+            )
             return
 
         for i, alan in enumerate(spec["alanlar"]):
-            etiket = ALAN_ETIKETLERI.get(alan, alan.capitalize())
+            etiket = t(ALAN_ETIKETLERI.get(alan, alan.capitalize()), self._lang)
             self._alan_satiri.addWidget(QLabel(f"{etiket}:"))
             kutu = QComboBox()
             kutu.addItems(kolonlar)
@@ -193,13 +226,13 @@ class ChartPanel(QWidget):
 
     def set_dataframe(self, df):
         self.df = df
-        self._alanlari_yenile(self.tip_secici.currentText())
+        self._alanlari_yenile()
 
     def secili_degerler(self) -> dict:
         return {alan: kutu.currentText() for alan, kutu in self._alan_kutulari.items()}
 
     def _ui_uret(self):
-        tip = self.tip_secici.currentText()
+        tip = self.aktif_tip()
         try:
             self.uret(tip, self.secili_degerler(), theme=self.tema_secici.currentText())
         except Exception as exc:
@@ -208,7 +241,7 @@ class ChartPanel(QWidget):
     def _ui_kaydet(self):
         yol, _ = QFileDialog.getSaveFileName(
             self,
-            "Grafiği Kaydet",
+            t("Grafiği Kaydet…", self._lang),
             "agrista_grafik.png",
             "PNG (*.png);;SVG (*.svg);;PDF (*.pdf);;HTML (*.html)",
         )
@@ -216,7 +249,7 @@ class ChartPanel(QWidget):
             return
         try:
             self.kaydet(yol)
-            self.bilgi.setText(f"Grafik kaydedildi: {yol}")
+            self.bilgi.setText(f"{t('Kaydet…', self._lang)}: {yol}")
         except Exception as exc:
             QMessageBox.critical(self, "Kayıt Hatası", str(exc))
 
@@ -248,7 +281,14 @@ class ChartPanel(QWidget):
         if eski is not None and eski is not fig:
             plt.close(eski)
         self.kaydet_btn.setEnabled(True)
-        self.bilgi.setText(f"{tip} grafiği üretildi (tema: {self.plotter.theme}).")
+        gosterim = t(tip, self._lang)
+        self.bilgi.setText(
+            f"{gosterim} ({self.plotter.theme})."
+            if self._lang == "en"
+            else f"{gosterim} grafiği üretildi (tema: {self.plotter.theme})."
+        )
+        if self._on_chart_generated is not None:
+            self._on_chart_generated(tip, degerler, self.plotter.theme)
         return fig
 
     def kaydet(self, path: str):

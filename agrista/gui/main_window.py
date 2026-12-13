@@ -1,4 +1,4 @@
-"""Agrista GUI ana pencere — temiz menü hiyerarşisi, veri tablosu, sonuç/grafik paneli."""
+"""Agrista GUI ana pencere — 8 menü, TR/EN dil, varsayım bekçisi ve Click-to-Code provenance."""
 
 from __future__ import annotations
 
@@ -27,10 +27,13 @@ from PySide6.QtWidgets import (
 )
 
 from agrista import __version__
+from agrista.analysis.assumptions import check_parametric_assumptions
 from agrista.data import AgristaData, load_csv, load_excel, load_json
 from agrista.gui.analysis_dialog import AnalysisDialog
 from agrista.gui.chart_view import ChartPanel
 from agrista.gui.data_model import DataFrameModel
+from agrista.gui.i18n import t
+from agrista.gui.provenance import SessionProvenance
 from agrista.gui.registry import (
     M_ANALIZ,
     M_DONUSUM,
@@ -48,31 +51,35 @@ RELEASES_URL = "https://github.com/mehmetsolakedu/AgriStatistica/releases/latest
 class MainWindow(QMainWindow):
     """Agrista masaüstü ana penceresi."""
 
-    def __init__(self):
+    def __init__(self, lang: str = "tr"):
         super().__init__()
-        self.setWindowTitle(f"Agrista v{__version__} — Tarımsal İstatistik Yazılımı")
-        self.resize(1280, 800)
         self._tema = "açık"
+        self._lang = lang if lang in ("tr", "en") else "tr"
+        self.setWindowTitle(
+            f"Agrista v{__version__} — {t('Tarımsal İstatistik Yazılımı', self._lang)}"
+        )
+        self.resize(1280, 800)
         self.df = pd.DataFrame()
         self._df_history: list[pd.DataFrame] = []
         self._son_rapor_baslik = ""
         self._son_rapor_metin = ""
+        self._arac_cubugu = None
+        self.provenance = SessionProvenance()
 
         self.model = DataFrameModel()
         self.tablo = QTableView()
         self.tablo.setModel(self.model)
         self.tablo.setAlternatingRowColors(True)
 
-        # Sonuç paneli + hızlı işlem çubuğu
         sonuc_kapsayici = QWidget()
         sonuc_duzen = QVBoxLayout(sonuc_kapsayici)
         sonuc_duzen.setContentsMargins(6, 6, 6, 6)
         sonuc_arac = QHBoxLayout()
-        self.kopyala_btn = QPushButton("Kopyala")
+        self.kopyala_btn = QPushButton(t("Kopyala", self._lang))
         self.kopyala_btn.clicked.connect(self._sonuc_kopyala)
-        self.disa_aktar_btn = QPushButton("Dışa Aktar…")
+        self.disa_aktar_btn = QPushButton(t("Dışa Aktar…", self._lang))
         self.disa_aktar_btn.clicked.connect(self._sonuc_disa_aktar_dialog)
-        self.temizle_btn = QPushButton("Temizle")
+        self.temizle_btn = QPushButton(t("Temizle", self._lang))
         self.temizle_btn.clicked.connect(self._sonuc_temizle)
         sonuc_arac.addWidget(self.kopyala_btn)
         sonuc_arac.addWidget(self.disa_aktar_btn)
@@ -88,10 +95,13 @@ class MainWindow(QMainWindow):
         self.sonuc_paneli.setFont(mono)
         sonuc_duzen.addWidget(self.sonuc_paneli, stretch=1)
 
-        self.grafik_paneli = ChartPanel()
+        self.grafik_paneli = ChartPanel(
+            lang=self._lang,
+            on_chart_generated=self.provenance.record_chart,
+        )
         self.sekmeler = QTabWidget()
-        self.sekmeler.addTab(sonuc_kapsayici, "Sonuçlar")
-        self.sekmeler.addTab(self.grafik_paneli, "Grafik")
+        self.sekmeler.addTab(sonuc_kapsayici, t("Sonuçlar", self._lang))
+        self.sekmeler.addTab(self.grafik_paneli, t("Grafik", self._lang))
 
         bolucu = QSplitter(Qt.Horizontal)
         bolucu.addWidget(self.tablo)
@@ -103,41 +113,56 @@ class MainWindow(QMainWindow):
         self._menu_kur()
         self._arac_cubugu_kur()
         self.statusBar().showMessage(
-            "Hazır — Dosya → Veri Aç veya Örnek Veri Seti Aç ile başlayın"
+            t("Hazır — Dosya → Veri Aç veya Örnek Veri Seti Aç ile başlayın", self._lang)
         )
         self.tema_uygula(self._tema)
 
-    # -- menü & araç çubuğu -------------------------------------------
+    # -- menü, araç çubuğu & dil --------------------------------------
+    def _tr(self, metin: str) -> str:
+        return t(metin, self._lang)
+
     def _menu_kur(self):
         bar = self.menuBar()
+        bar.clear()
         self._menuler = []
 
         def _ekle_menu(baslik: str, ebeveyn=None) -> QMenu:
             hedef = bar if ebeveyn is None else ebeveyn
-            menu = QMenu(baslik, hedef)
+            menu = QMenu(self._tr(baslik), hedef)
             self._menuler.append(menu)
             hedef.addMenu(menu)
             return menu
 
         # 1. Dosya
         dosya = _ekle_menu("📁 Dosya")
-        dosya.addAction("Veri Aç…", self._veri_ac_dialog)
+        dosya.addAction(self._tr("Veri Aç…"), self._veri_ac_dialog)
         ornek_menu = _ekle_menu("Örnek Veri Seti Aç", dosya)
         for anahtar, (etiket, _) in SAMPLE_DATASETS.items():
-            ornek_menu.addAction(etiket, lambda k=anahtar: self.load_sample_dataset(k))
+            ornek_menu.addAction(
+                self._tr(etiket), lambda k=anahtar: self.load_sample_dataset(k)
+            )
         dosya.addSeparator()
-        dosya.addAction("Veriyi Kaydet (CSV / Excel)…", self._veri_kaydet_dialog)
-        dosya.addAction("Sonuçları Dışa Aktar (TXT / MD / HTML)…", self._sonuc_disa_aktar_dialog)
-        dosya.addAction("Grafiği Kaydet…", self.grafik_paneli._ui_kaydet)
+        dosya.addAction(self._tr("Veriyi Kaydet (CSV / Excel)…"), self._veri_kaydet_dialog)
+        dosya.addAction(
+            self._tr("Sonuçları Dışa Aktar (TXT / MD / HTML)…"),
+            self._sonuc_disa_aktar_dialog,
+        )
+        dosya.addAction(
+            self._tr("Tekrarlanabilir Betik Dışa Aktar (reproduce.py + JSON)…"),
+            self._provenance_disa_aktar_dialog,
+        )
+        dosya.addAction(self._tr("Grafiği Kaydet…"), self.grafik_paneli._ui_kaydet)
         dosya.addSeparator()
-        self.geri_al_eylem = dosya.addAction("Geri Al (Veri)", self.undo_dataframe)
-        self.geri_al_eylem.setEnabled(False)
+        self.geri_al_eylem = dosya.addAction(
+            self._tr("Geri Al (Veri)"), self.undo_dataframe
+        )
+        self.geri_al_eylem.setEnabled(bool(self._df_history))
         dosya.addSeparator()
-        dosya.addAction("Güncellemeleri Denetle…", self._guncelleme_denetle)
+        dosya.addAction(self._tr("Güncellemeleri Denetle…"), self._guncelleme_denetle)
         dosya.addSeparator()
-        dosya.addAction("Çıkış", self.close)
+        dosya.addAction(self._tr("Çıkış"), self.close)
 
-        # 2-5. Bildirimsel kayıt kategorileri: Veri, Dönüşüm, Analiz, Tarım Branşları
+        # 2-5. Bildirimsel kayıt kategorileri
         ana_kategoriler = [M_VERI, M_DONUSUM, M_ANALIZ, M_TARIM]
         kategori_menuleri = {kat: _ekle_menu(kat) for kat in ana_kategoriler}
         alt_menuler: dict[tuple[str, str], QMenu] = {}
@@ -153,46 +178,79 @@ class MainWindow(QMainWindow):
                 if anahtar not in alt_menuler:
                     alt_menuler[anahtar] = _ekle_menu(spec.submenu, ust)
                 hedef_menu = alt_menuler[anahtar]
-            hedef_menu.addAction(spec.label, lambda s=spec: self.analiz_calistir(s))
+            hedef_menu.addAction(
+                self._tr(spec.label), lambda s=spec: self.analiz_calistir(s)
+            )
 
         # 6. Grafikler
         grafikler = _ekle_menu("🎨 Grafikler")
         grafikler.addAction(
-            "Grafik Sekmesine Geç", lambda: self.sekmeler.setCurrentIndex(1)
+            self._tr("Grafik Sekmesine Geç"), lambda: self.sekmeler.setCurrentIndex(1)
         )
         grafikler.addSeparator()
         grafikler.addAction(
-            "Etkileşimli Keşif Paneli (HTML Dashboard)…", self._dashboard_olustur_dialog
+            self._tr("Etkileşimli Keşif Paneli (HTML Dashboard)…"),
+            self._dashboard_olustur_dialog,
         )
         grafikler.addAction(
-            "Otomatik Keşif Raporu (Auto-EDA HTML)…", self._autoeda_olustur_dialog
+            self._tr("Otomatik Keşif Raporu (Auto-EDA HTML)…"),
+            self._autoeda_olustur_dialog,
         )
 
         # 7. Görünüm
         gorunum = _ekle_menu("👁 Görünüm")
-        gorunum.addAction("Açık Tema", lambda: self.tema_uygula("açık"))
-        gorunum.addAction("Koyu Tema", lambda: self.tema_uygula("koyu"))
+        gorunum.addAction(self._tr("Açık Tema"), lambda: self.tema_uygula("açık"))
+        gorunum.addAction(self._tr("Koyu Tema"), lambda: self.tema_uygula("koyu"))
         gorunum.addSeparator()
-        gorunum.addAction("Sonuçları Temizle", self._sonuc_temizle)
+        gorunum.addAction(self._tr("Dil: Türkçe"), lambda: self.dil_uygula("tr"))
+        gorunum.addAction(self._tr("Dil: English"), lambda: self.dil_uygula("en"))
+        gorunum.addSeparator()
+        gorunum.addAction(self._tr("Sonuçları Temizle"), self._sonuc_temizle)
 
         # 8. Yardım
         yardim = _ekle_menu("❓ Yardım")
-        yardim.addAction("Agrista Hakkında", self._hakkinda_goster)
+        yardim.addAction(self._tr("Agrista Hakkında"), self._hakkinda_goster)
 
     def _arac_cubugu_kur(self):
-        arac = QToolBar("Hızlı Erişim", self)
+        if self._arac_cubugu is not None:
+            self.removeToolBar(self._arac_cubugu)
+            self._arac_cubugu.deleteLater()
+        arac = QToolBar(self._tr("Hızlı Erişim"), self)
         arac.setMovable(False)
         self.addToolBar(arac)
-        arac.addAction("Veri Aç", self._veri_ac_dialog)
+        arac.addAction(self._tr("Veri Aç"), self._veri_ac_dialog)
         arac.addAction(
-            "Örnek Veri (Çiftlik)",
+            self._tr("Örnek Veri (Çiftlik)"),
             lambda: self.load_sample_dataset("ciftlik_verim"),
         )
-        arac.addAction("Veriyi Kaydet", self._veri_kaydet_dialog)
+        arac.addAction(self._tr("Veriyi Kaydet"), self._veri_kaydet_dialog)
+        arac.addAction(self._tr("Betik Dışa Aktar"), self._provenance_disa_aktar_dialog)
         arac.addSeparator()
-        arac.addAction("Grafik Paneli", lambda: self.sekmeler.setCurrentIndex(1))
+        arac.addAction(self._tr("Grafik Paneli"), lambda: self.sekmeler.setCurrentIndex(1))
         arac.addAction("Dashboard", self._dashboard_olustur_dialog)
         arac.addAction("Auto-EDA", self._autoeda_olustur_dialog)
+        self._arac_cubugu = arac
+
+    def dil_uygula(self, lang: str):
+        """Arayüz dilini Türkçe ('tr') veya İngilizce ('en') olarak günceller."""
+        if lang not in ("tr", "en"):
+            raise ValueError(f"Desteklenmeyen dil: {lang} (tr/en)")
+        self._lang = lang
+        self.setWindowTitle(
+            f"Agrista v{__version__} — {self._tr('Tarımsal İstatistik Yazılımı')}"
+        )
+        self.sekmeler.setTabText(0, self._tr("Sonuçlar"))
+        self.sekmeler.setTabText(1, self._tr("Grafik"))
+        self.kopyala_btn.setText(self._tr("Kopyala"))
+        self.disa_aktar_btn.setText(self._tr("Dışa Aktar…"))
+        self.temizle_btn.setText(self._tr("Temizle"))
+        self.grafik_paneli.set_language(lang)
+        self._menu_kur()
+        self._arac_cubugu_kur()
+        if self.df.empty:
+            self.statusBar().showMessage(
+                self._tr("Hazır — Dosya → Veri Aç veya Örnek Veri Seti Aç ile başlayın")
+            )
 
     # -- veri yükleme / kaydetme / geri al ----------------------------
     def _veri_setini_bagla(self, df: pd.DataFrame, etiket: str, gecmise_ekle: bool = False):
@@ -204,17 +262,17 @@ class MainWindow(QMainWindow):
         self.tablo.resizeColumnsToContents()
         self.grafik_paneli.set_dataframe(self.df)
         eksik = int(self.df.isna().sum().sum())
-        mesaj = (
-            f"{len(self.df)} satır × {self.df.shape[1]} sütun "
-            f"(eksik: {eksik}) — {etiket}"
-        )
+        if self._lang == "en":
+            mesaj = f"{len(self.df)} rows × {self.df.shape[1]} cols (missing: {eksik}) — {etiket}"
+        else:
+            mesaj = f"{len(self.df)} satır × {self.df.shape[1]} sütun (eksik: {eksik}) — {etiket}"
         self.statusBar().showMessage(mesaj)
         return mesaj
 
     def _veri_ac_dialog(self):
         yol, _ = QFileDialog.getOpenFileName(
             self,
-            "Veri dosyası seç",
+            self._tr("Veri Aç…"),
             "",
             "Veri dosyaları (*.csv *.xlsx *.xls *.json)",
         )
@@ -241,19 +299,24 @@ class MainWindow(QMainWindow):
             raise ValueError(f"Desteklenmeyen uzantı: {p.suffix}")
         self._df_history.clear()
         self.geri_al_eylem.setEnabled(False)
+        self.provenance.record_load_file(str(p), veri.dataframe)
         mesaj = self._veri_setini_bagla(veri.dataframe, p.name)
         if not sessiz:
-            self.sonuc_paneli.setPlainText(f"Veri yüklendi: {mesaj}")
+            on_ek = "Loaded data" if self._lang == "en" else "Veri yüklendi"
+            self.sonuc_paneli.setPlainText(f"{on_ek}: {mesaj}")
 
     def load_sample_dataset(self, key: str):
         """Yerleşik örnek tarım veri setini tabloya yükler."""
         if key not in SAMPLE_DATASETS:
             raise ValueError(f"Bilinmeyen örnek veri seti: {key}")
         etiket, uretici = SAMPLE_DATASETS[key]
+        df = uretici()
         self._df_history.clear()
         self.geri_al_eylem.setEnabled(False)
-        mesaj = self._veri_setini_bagla(uretici(), etiket)
-        self.sonuc_paneli.setPlainText(f"Örnek veri seti yüklendi: {mesaj}")
+        self.provenance.record_load_sample(key, etiket, df)
+        mesaj = self._veri_setini_bagla(df, self._tr(etiket))
+        on_ek = "Sample dataset loaded" if self._lang == "en" else "Örnek veri seti yüklendi"
+        self.sonuc_paneli.setPlainText(f"{on_ek}: {mesaj}")
 
     def _veri_kaydet_dialog(self):
         if self.df.empty:
@@ -261,7 +324,7 @@ class MainWindow(QMainWindow):
             return
         yol, _ = QFileDialog.getSaveFileName(
             self,
-            "Veriyi Kaydet",
+            self._tr("Veriyi Kaydet (CSV / Excel)…"),
             "agrista_veri.csv",
             "CSV (*.csv);;Excel (*.xlsx)",
         )
@@ -288,13 +351,16 @@ class MainWindow(QMainWindow):
         if not self._df_history:
             return
         onceki = self._df_history.pop()
-        self._veri_setini_bagla(onceki, "geri alındı", gecmise_ekle=False)
+        self.provenance.record_undo()
+        self._veri_setini_bagla(onceki, "undo" if self._lang == "en" else "geri alındı", gecmise_ekle=False)
         self.geri_al_eylem.setEnabled(bool(self._df_history))
-        self.sonuc_paneli.setPlainText("Son veri değişikliği geri alındı.")
+        self.sonuc_paneli.setPlainText(
+            "Last data change undone." if self._lang == "en" else "Son veri değişikliği geri alındı."
+        )
 
-    # -- analiz çalıştırma & sonuç dışa aktarma -----------------------
+    # -- analiz çalıştırma, varsayım bekçisi & dışa aktarma -----------
     def analiz_calistir(self, spec):
-        """Kayıtlı analiz/dönüşümü diyalogla çalıştırır, sonucu gösterir."""
+        """Kayıtlı analiz/dönüşümü diyalogla çalıştırır, varsayım ve provenance kaydeder."""
         if spec.requires_data and self.df.empty:
             QMessageBox.warning(
                 self, "Veri yok", "Önce Dosya → Veri Aç ile veri yükleyin."
@@ -302,7 +368,7 @@ class MainWindow(QMainWindow):
             return
 
         if spec.params:
-            dlg = AnalysisDialog(spec, self.df, self)
+            dlg = AnalysisDialog(spec, self.df, self, lang=self._lang)
             if dlg.exec() != QDialog.Accepted:
                 return
             parametreler = dlg.degerler()
@@ -315,14 +381,28 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Analiz hatası", str(exc))
             return
 
+        varsayim = check_parametric_assumptions(
+            spec.key, self.df, parametreler, lang=self._lang
+        )
+        self.provenance.record_analysis(
+            spec.key,
+            spec.label,
+            parametreler,
+            mutates_df=spec.mutates_df,
+            assumptions=varsayim,
+        )
+
+        baslik = self._tr(spec.label)
         if spec.mutates_df and isinstance(sonuc, dict) and "dataframe" in sonuc:
-            self._veri_setini_bagla(
-                sonuc["dataframe"], spec.label, gecmise_ekle=True
-            )
+            self._veri_setini_bagla(sonuc["dataframe"], baslik, gecmise_ekle=True)
             ozet = sonuc.get("summary", {"durum": "Veri güncellendi"})
-            self.sonuc_goster(spec.label, ozet)
+            self.sonuc_goster(baslik, ozet)
         else:
-            self.sonuc_goster(spec.label, sonuc)
+            gosterim_sonuc = dict(sonuc) if isinstance(sonuc, dict) else {"sonuc": sonuc}
+            if varsayim is not None:
+                anahtar = "assumption_guardrail" if self._lang == "en" else "varsayim_denetimi"
+                gosterim_sonuc = {anahtar: varsayim, **gosterim_sonuc}
+            self.sonuc_goster(baslik, gosterim_sonuc)
 
     def sonuc_goster(self, baslik: str, sonuc: dict):
         metin = f"{baslik}\n{'=' * len(baslik)}\n\n{format_result(sonuc)}"
@@ -349,7 +429,7 @@ class MainWindow(QMainWindow):
             return
         yol, _ = QFileDialog.getSaveFileName(
             self,
-            "Sonuçları Dışa Aktar",
+            self._tr("Sonuçları Dışa Aktar (TXT / MD / HTML)…"),
             "agrista_sonuc.txt",
             "Metin (*.txt);;Markdown (*.md);;HTML (*.html)",
         )
@@ -371,7 +451,7 @@ class MainWindow(QMainWindow):
         if ext == ".html":
             baslik = html.escape(self._son_rapor_baslik or "Agrista Analiz Raporu")
             icerik = (
-                "<!DOCTYPE html><html lang='tr'><head><meta charset='utf-8'>"
+                f"<!DOCTYPE html><html lang='{self._lang}'><head><meta charset='utf-8'>"
                 f"<title>{baslik}</title>"
                 "<style>body{font-family:sans-serif;max-width:960px;margin:24px auto;"
                 "background:#f7f9fa;color:#1b1b1b}pre{background:#fff;padding:16px;"
@@ -385,6 +465,25 @@ class MainWindow(QMainWindow):
         else:
             icerik = metin
         p.write_text(icerik, encoding="utf-8")
+
+    def _provenance_disa_aktar_dialog(self):
+        dizin = QFileDialog.getExistingDirectory(
+            self, self._tr("Tekrarlanabilir Betik Dışa Aktar (reproduce.py + JSON)…")
+        )
+        if not dizin:
+            return
+        try:
+            res = self.export_reproducible_bundle(dizin)
+            self.sonuc_goster(
+                "Click-to-Code Provenance Bundle" if self._lang == "en" else "Tekrarlanabilir Kanıt Paketi",
+                res,
+            )
+        except Exception as exc:
+            QMessageBox.critical(self, "Dışa Aktarım Hatası", str(exc))
+
+    def export_reproducible_bundle(self, output_dir: str) -> dict:
+        """Oturum için `reproduce.py` + `provenance.json` paketini dışa aktarır."""
+        return self.provenance.export_bundle(output_dir)
 
     # -- etkileşimli dashboard & auto-eda -----------------------------
     def _dashboard_olustur_dialog(self):
@@ -464,12 +563,9 @@ class MainWindow(QMainWindow):
     def _hakkinda_goster(self):
         QMessageBox.about(
             self,
-            "Agrista Hakkında",
-            f"<b>Agrista v{__version__}</b> — Tarımsal İstatistik Yazılımı<br><br>"
-            f"Bağlı analiz ve işlem sayısı: {len(REGISTRY)}<br>"
-            "Kapsam: Betimsel istatistik, GLM/GEE/GLMM, karmaşık anket, zaman serisi, "
-            "yaşam analizi, çok değişkenli istatistik ve 8 tarım alt branşı "
-            "(Deneysel Tasarım, Bitki Koruma, Tarla Bitkileri, Bahçe Bitkileri, "
-            "Zootekni, Tarım Makineleri, Toprak Bilimi, Tarım Ekonomisi).<br><br>"
-            "Lisans: MIT",
+            self._tr("Agrista Hakkında"),
+            f"<b>Agrista v{__version__}</b> — {self._tr('Tarımsal İstatistik Yazılımı')}<br><br>"
+            f"Bağlı analiz ve işlem sayısı / Registered tools: {len(REGISTRY)}<br>"
+            "Click-to-Code Provenance (SHA-256 + reproduce.py) & Automatic Assumption Guardrails.<br>"
+            "License: MIT",
         )

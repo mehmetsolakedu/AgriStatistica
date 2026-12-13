@@ -1,0 +1,115 @@
+{
+  "agrista_version": "1.1.0",
+  "checks": [
+    {
+      "method": "Split-Plot ANOVA (Two-Stratum)",
+      "reference": "Closed-form Gomez & Gomez (1984) SS/MS partition",
+      "metric": "F_main, F_sub, F_interaction",
+      "agrista_value": 144.841915,
+      "reference_value": 144.841915,
+      "max_abs_error": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "method": "RCBD ANOVA",
+      "reference": "statsmodels OLS Type-II anova_lm",
+      "metric": "Treatment F-statistic",
+      "agrista_value": 144.841915,
+      "reference_value": 144.841915,
+      "max_abs_error": 0.0,
+      "tolerance": 1e-08,
+      "passed": true
+    },
+    {
+      "method": "Two-Sample Power / Sample Size",
+      "reference": "Analytical 2*((z_a/2+z_b)*sd/delta)^2",
+      "metric": "n per group",
+      "agrista_value": 63,
+      "reference_value": 63,
+      "max_abs_error": 0.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "method": "Probit Dose-Response (LC50)",
+      "reference": "Independent statsmodels Binomial-Probit GLM",
+      "metric": "LC50",
+      "agrista_value": 4.561143,
+      "reference_value": 4.561143,
+      "max_abs_error": 0.0,
+      "tolerance": 1e-06,
+      "passed": true
+    },
+    {
+      "method": "AUDPC (Plant Pathology)",
+      "reference": "Exact trapezoidal integral",
+      "metric": "AUDPC area",
+      "agrista_value": 1109.5,
+      "reference_value": 1109.5,
+      "max_abs_error": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "method": "AMMI G×E Stability",
+      "reference": "Direct SVD of double-centered G×E matrix",
+      "metric": "IPCA1 explained variance ratio",
+      "agrista_value": 0.66591,
+      "reference_value": 0.66591,
+      "max_abs_error": 3.3306690738754696e-16,
+      "tolerance": 1e-06,
+      "passed": true
+    },
+    {
+      "method": "Ordinary Kriging (Spherical)",
+      "reference": "Exact interpolation identity at sample nodes",
+      "metric": "Max prediction error at nodes",
+      "agrista_value": 5.472087,
+      "reference_value": 5.472087,
+      "max_abs_error": 0.0,
+      "tolerance": 1e-06,
+      "passed": true
+    },
+    {
+      "method": "DEA Efficiency (CCR Input-Oriented)",
+      "reference": "Analytical Farrell frontier ratios",
+      "metric": "Mean DMU technical efficiency",
+      "agrista_value": 0.875,
+      "reference_value": 0.875,
+      "max_abs_error": 0.0,
+      "tolerance": 1e-06,
+      "passed": true
+    },
+    {
+      "method": "Stochastic Frontier Analysis (SFA)",
+      "reference": "Monte Carlo Half-Normal DGP (n=400)",
+      "metric": "Mean Battese-Coelli TE vs true E[exp(-u)]",
+      "agrista_value": 0.7735,
+      "reference_value": 0.7601,
+      "max_abs_error": 0.013411471325216695,
+      "tolerance": 0.04,
+      "passed": true
+    },
+    {
+      "method": "Complex Survey Mean (Taylor Linearization)",
+      "reference": "Closed-form PSU cluster Taylor SE",
+      "metric": "Survey SE",
+      "agrista_value": 2.833137,
+      "reference_value": 2.833137,
+      "max_abs_error": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "method": "Click-to-Code Provenance Replay",
+      "reference": "Headless subprocess execution of exported reproduce.py",
+      "metric": "Exact F_main reproduction",
+      "agrista_value": 144.841915,
+      "reference_value": 144.841915,
+      "max_abs_error": 0.0,
+      "tolerance": 0.0,
+      "passed": true
+    }
+  ]
+}

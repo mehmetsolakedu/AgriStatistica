@@ -1649,6 +1649,20 @@ REGISTRY: list[AnalysisSpec] = [
 ]
 
 
+def get_spec(key: str) -> AnalysisSpec:
+    """Anahtar adına göre kayıtlı AnalysisSpec döndürür."""
+    for spec in REGISTRY:
+        if spec.key == key:
+            return spec
+    raise ValueError(f"Bilinmeyen analiz anahtarı: {key}")
+
+
+def run_spec(key: str, df: pd.DataFrame, params: dict | None = None) -> dict:
+    """Kayıtlı bir analiz/dönüşümü GUI olmadan (headless) çalıştırır."""
+    spec = get_spec(key)
+    return spec.run(df, dict(params or {}))
+
+
 def format_result(obj, indent: int = 0) -> str:
     """dict/list/DataFrame/ndarray sonuçlarını okunabilir metne çevirir."""
     girinti = "  " * indent
