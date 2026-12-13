@@ -51,4 +51,4 @@ Ayrıntılı doğrulama tablosu: [benchmarks/verification_table.md](benchmarks/v
 
 ## Lisans ve Atıf
 
-[MIT Lisansı](LICENSE) ile yayımlanır. Atıf metaverisi için [CITATION.cff](CITATION.cff) dosyasına bakın.
+[MIT Lisansı](LICENSE) ile yayımlanır. Kalıcı Zenodo arşivi (v1.2.0): [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25159626.svg)](https://doi.org/10.5281/zenodo.25159626). Atıf metaverisi için [CITATION.cff](CITATION.cff) dosyasına bakın.

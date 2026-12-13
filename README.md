@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/mehmetsolakedu/AgriStatistica/actions/workflows/ci.yml/badge.svg)](https://github.com/mehmetsolakedu/AgriStatistica/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mehmetsolakedu/AgriStatistica)](https://github.com/mehmetsolakedu/AgriStatistica/releases/latest)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25159626.svg)](https://doi.org/10.5281/zenodo.25159626)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 
@@ -111,10 +112,12 @@ If you use Agrista in academic work, please cite it using [CITATION.cff](CITATIO
 ```bibtex
 @software{solak2026agrista,
   author       = {Solak, Mehmet},
-  title        = {{Agrista: Reproducible Offline Desktop and Python Statistical Toolkit for Agricultural Sciences}},
+  title        = {{Agrista (AgriStatistica): Reproducible Offline Desktop and Python Statistical Toolkit for Agricultural Sciences}},
   version      = {1.2.0},
   year         = {2026},
-  url          = {https://github.com/mehmetsolakedu/AgriStatistica},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25159626},
+  url          = {https://doi.org/10.5281/zenodo.25159626},
   license      = {MIT}
 }
 ```
